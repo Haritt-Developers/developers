@@ -47,13 +47,13 @@ function form(){var f=document.getElementById('flForm');if(!f||f.__on)return;f._
  if(q){need.forEach(function(x){var slug=x.dataset.v.toLowerCase().replace(/&/g,'').replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');if(slug.indexOf(q.split('-')[0])===0)x.setAttribute('aria-pressed','true')})}
  function err(el,msg){var box=el.closest('.fld'),n=box.querySelector('.err');if(!msg){el.classList.remove('bad');el.removeAttribute('aria-invalid');if(n)n.remove();return true}
   el.classList.add('bad');el.setAttribute('aria-invalid','true');if(!n){n=document.createElement('div');n.className='err';n.id=el.id+'Err';box.appendChild(n);el.setAttribute('aria-describedby',n.id)}n.textContent=msg;return false}
- var ab=f.querySelector('#flAbout'),ml=f.querySelector('#flMail'),lk=f.querySelector('#flLink'),hp=f.querySelector('#flCo');
+ var ab=f.querySelector('#flAbout'),ml=f.querySelector('#flMail'),lk=f.querySelector('#flLink'),hp=f.querySelector('#flCo'),t0=Date.now();
  ab.addEventListener('input',function(){if(ab.classList.contains('bad')&&ab.value.trim().length>=10)err(ab,'')});
  ml.addEventListener('input',function(){if(ml.classList.contains('bad')&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ml.value.trim()))err(ml,'')});
  f.onsubmit=function(e){e.preventDefault();
   var a=err(ab,ab.value.trim().length<10?'Please write at least a line about your business or project.':''),b=err(ml,/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ml.value.trim())?'':'Please enter an email address we can reply to.');
   if(!a){ab.focus();return}if(!b){ml.focus();return}
-  if(hp&&hp.value){ok.className='ok';ok.textContent='Thank you.';ok.hidden=false;return}
+  if((hp&&hp.value)||Date.now()-t0<3000){ok.className='ok';ok.textContent='Thank you.';ok.hidden=false;return}
   var call=f.querySelector('.seg button[data-m="c"]').getAttribute('aria-pressed')==='true';
   var picked=[].filter.call(need,function(x){return x.getAttribute('aria-pressed')==='true'}).map(function(x){return x.dataset.v});
   var em=ml.value.trim(),nm=em.split('@')[0].replace(/[._\-+0-9]+/g,' ').trim();nm=nm?(nm.charAt(0).toUpperCase()+nm.slice(1)).slice(0,100):'';if(nm.length<2)nm='Website enquiry';
@@ -62,7 +62,7 @@ function form(){var f=document.getElementById('flForm');if(!f||f.__on)return;f._
   var btn=f.querySelector('button[type=submit]');btn.disabled=true;btn.setAttribute('aria-busy','true');st.textContent='Sending…';ok.hidden=true;
   var id='';for(var i=0;i<20;i++)id+='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'[Math.floor(Math.random()*62)];
   var fl={};Object.keys(d).forEach(function(k){if(d[k])fl[k]={stringValue:d[k]}});
-  fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'enquiry_form',id:id},d))})
+  fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({action:'enquiry_form',id:id,ft:Date.now()-t0},d))})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(j){if(!j||!j.ok)throw new Error('not sent');
    track('enquiry_sent',{reply:call?'call':'written'});
    [].forEach.call(f.children,function(c){if(c!==ok)c.style.display='none'});
