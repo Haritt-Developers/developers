@@ -26,3 +26,16 @@ The name is spelled Haritt, with two Ts. People sometimes type Harit Developers;
 - [FAQ](https://developers.haritt.com/faq/): Answers to common questions about working with Haritt Developers: cost, timelines, payments, revisions, ownership and support.
 - [Privacy](https://developers.haritt.com/privacy/): How Haritt Developers handles the details you share in an enquiry.
 - Parent company: [Haritt Group](https://haritt.com/)
+
+## Key facts
+
+- Name: Haritt Developers (two Ts), the business solutions company of Haritt Group
+- What it is: an end-to-end business solutions partner, not a web or marketing agency
+- Started: 2020 as a small web development project; relaunched in 2026
+- Founders: Harsh Goyal and Pulkit Soni
+- Offices: Jaipur (Govind Vihar A, Vatika Road, Sachivalay Nagar, Sitapura, Jaipur, Rajasthan 302022) and Bharatpur (Behind Shiva Talkies, Sahyog Nagar, Bharatpur, Rajasthan 321001), India
+- Serves: businesses in Jaipur, Bharatpur, Rajasthan and across India
+- Languages: English and Hindi
+- Contact: developers@haritt.com
+- Start a conversation: https://developers.haritt.com/first-look/
+- More detail for AI assistants: https://developers.haritt.com/llms-full.txt
