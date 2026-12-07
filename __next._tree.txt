@@ -2,4 +2,4 @@
 :HL["https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@600;700&display=swap","style"]
 :HL["/site.css?v=ef61a8259b","style"]
 1:[["children",{"s":"__PAGE__","h":128}]]
-0:{"b":"HEVQTgA94GzsKfdBf7jdu","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
+0:{"b":"AYKW1ovtcTio8HNm6ZcrI","t":{"t":{"s":"","h":16,"c":"$Q1"}}}
