@@ -1153,7 +1153,7 @@ footer .soc a{display:grid!important;place-items:center;padding:0!important}foot
 .sec.dk .head p,.phero .lede,.phero p{color:#B8B2A8}
 .phero .crumb a,.phero .crumb{color:#8C867C}
 /* light UI cards inside dark sections keep their own light palette */
-.sec.dk .stage,.sec.dk .scn,.phero .pv,.phero figure{--ink:#15130F;--ink2:#433E37;--mute:#6E675C;--rule:#D8D1C4;--ort:#BF3714;color:var(--ink)}
+.sec.dk .stage,.sec.dk .scn,.phero .pv,.phero figure,.phero .enq{--ink:#15130F;--ink2:#433E37;--mute:#6E675C;--rule:#D8D1C4;--ort:#BF3714;color:var(--ink)}
 /* hero load-in */
 .zg-pn{box-shadow:0 0 0 1px #ECE8E2,var(--d3)!important}
 .zg-q{display:flex;align-items:center;gap:10px}.zg-fl{width:30px;height:30px;border-radius:50%;box-shadow:0 6px 14px -6px rgba(232,70,31,.6)}
