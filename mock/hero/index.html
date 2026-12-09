@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Haritt Developers · Hero mock</title>
+<link rel="icon" href="/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Inter:wght@400;500;600&family=Montserrat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{
+ --paper:#FFFFFF;--ink:#15130F;--ink2:#4A443D;--mu:#6E675E;--rule:#E6E2DC;
+ --or:#E8461F;--or-t:#C93D14;--or-wash:#FDF0EB;
+ --h:"Bricolage Grotesque",system-ui,sans-serif;--b:Inter,system-ui,sans-serif;
+ --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--b);-webkit-font-smoothing:antialiased}
+::selection{background:var(--or);color:#fff}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--or-t);outline-offset:3px;border-radius:4px}
+.w{width:min(1240px,100% - 56px);margin-inline:auto}
+
+/* nav (same as live) */
+nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+nav .w{display:flex;align-items:center;gap:32px;height:76px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto}
+.brand img{width:38px;height:38px}
+.brand b{font:700 13px/1 Montserrat,sans-serif;letter-spacing:.2em}
+.nl{display:flex;gap:30px;font-size:15px}
+.nl a{text-decoration:none;color:var(--ink2)}
+.nl a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:48px;padding:0 22px;border-radius:999px;font:500 15px var(--b);text-decoration:none;border:0;cursor:pointer;background:var(--ink);color:#fff;transition:background .2s,transform .2s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn.or{background:var(--or-t)}.btn.or:hover{background:#B23410}
+.btn svg{width:16px;height:16px}
+.mb{display:none}
+
+/* hero = a press proof */
+.proof{position:relative;padding:44px 0 0}
+.sheet{position:relative;padding:60px 64px 0}
+/* crop marks */
+.crop{position:absolute;width:28px;height:28px;pointer-events:none}
+.crop::before,.crop::after{content:"";position:absolute;background:var(--ink)}
+.crop::before{width:28px;height:1px}.crop::after{width:1px;height:28px}
+.c1{left:0;top:0}.c1::before{top:0;left:-34px}.c1::after{left:0;top:-34px}
+.c2{right:0;top:0}.c2::before{top:0;right:-34px}.c2::after{right:0;top:-34px}
+.c3{left:0;bottom:0}.c3::before{bottom:0;left:-34px}.c3::after{left:0;bottom:-34px}
+.c4{right:0;bottom:0}.c4::before{bottom:0;right:-34px}.c4::after{right:0;bottom:-34px}
+.reg{position:absolute;right:64px;top:22px;width:22px;height:22px;opacity:.9}
+.slug{position:absolute;left:64px;top:24px;font:500 12px var(--b);color:var(--mu);letter-spacing:.02em}
+
+h1{font:600 clamp(48px,6.5vw,104px)/.98 var(--h);letter-spacing:-.032em}
+h1 span{display:block}
+h1 .o{color:var(--or)}
+.lede{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;margin-top:44px;align-items:start}
+.lede p{font-size:20px;line-height:1.55;color:var(--ink2);max-width:46ch}
+
+/* the proof line: problem struck, correction in the margin */
+.galley{margin-top:64px;border-top:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px}
+.gl{padding:30px 0 34px;min-height:178px}
+.gl small,.mg small{display:block;font:500 13px var(--b);color:var(--mu);margin-bottom:14px}
+.line{font:500 clamp(26px,2.9vw,40px)/1.15 var(--h);letter-spacing:-.03em;position:relative;display:inline;
+ background-image:linear-gradient(var(--or),var(--or));background-repeat:no-repeat;background-position:0 58%;background-size:0% 3px;transition:background-size .7s var(--ease)}
+.on .line{background-size:100% 3px}
+.caret{display:inline-block;color:var(--or);font:600 1em var(--h);margin-left:.15em;opacity:0;transform:translateY(.2em);transition:opacity .3s .55s,transform .3s .55s var(--ease)}
+.on .caret{opacity:1;transform:none}
+.mg{border-left:1px solid var(--rule);padding:30px 0 34px 28px;position:relative}
+.fix{font:500 20px/1.35 var(--h);letter-spacing:-.015em;color:var(--or-t);opacity:0;filter:blur(6px);transform:translateX(-8px);transition:opacity .5s .8s,filter .5s .8s,transform .6s .8s var(--ease)}
+.on .fix{opacity:1;filter:none;transform:none}
+.fix + .what{margin-top:12px;font-size:14px;color:var(--ink2);opacity:0;transition:opacity .5s 1.1s}
+.on .what{opacity:1}
+.pager{display:flex;gap:6px;margin-top:22px}
+.pager button{border:0;background:none;cursor:pointer;padding:6px 0;width:34px}
+.pager button i{display:block;height:2px;background:var(--rule);transition:background .3s}
+.pager button[aria-current=true] i{background:var(--ink)}
+
+/* the working form: say it in your own words */
+.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.ask label{grid-column:1/-1;font:500 15px var(--b);color:var(--ink)}
+.ask input{height:56px;border:1px solid #CFC9C1;border-radius:999px;padding:0 24px;font:400 17px var(--b);color:var(--ink);background:#fff;transition:border-color .2s,box-shadow .2s}
+.ask input::placeholder{color:#7A736A}
+.ask input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px var(--or-wash)}
+.ask .btn{height:56px;padding:0 28px}
+.ask .alt{grid-column:1/-1;font-size:14px;color:var(--mu)}
+.ask .alt a{color:var(--ink);text-underline-offset:4px}
+
+/* colour bar = bottom edge of the proof */
+.bar{display:flex;height:10px;margin:56px 64px 0}
+.bar i{flex:1}
+.after{padding:120px 0 80px;border-top:1px solid var(--rule);margin-top:64px}
+.after h2{font:600 clamp(32px,3.6vw,52px)/1.05 var(--h);letter-spacing:-.035em;max-width:20ch}
+.after p{margin-top:18px;color:var(--ink2);max-width:58ch}
+.note{position:fixed;right:16px;top:86px;z-index:20;background:var(--ink);color:#fff;font:500 12px var(--b);padding:8px 12px;border-radius:999px;opacity:.85}
+
+@media (prefers-reduced-motion:reduce){.line,.caret,.fix,.what{transition:none!important}}
+@media (max-width:900px){
+ .w{width:calc(100% - 36px)}
+ nav .w{height:64px;gap:10px}.nl{display:none}.brand b{font-size:11.5px;letter-spacing:.16em}.brand img{width:32px;height:32px}
+ nav .btn{height:40px;padding:0 16px;font-size:14px}.dt{display:none}.mb{display:inline}
+ .proof{padding-top:28px}
+ .sheet{padding:40px 22px 0}
+ .slug{left:22px;top:12px}.reg{right:22px;top:10px;width:18px;height:18px}
+ .crop{width:16px;height:16px}.crop::before{width:16px}.crop::after{height:16px}
+ .c1::before,.c3::before{left:-20px}.c2::before,.c4::before{right:-20px}.c1::after,.c2::after{top:-20px}.c3::after,.c4::after{bottom:-20px}
+ h1{font-size:clamp(40px,11.6vw,62px);line-height:1;letter-spacing:-.03em}
+ .lede{grid-template-columns:1fr;gap:0;margin-top:22px}.lede p{font-size:17px}
+ .galley{grid-template-columns:1fr;gap:0;margin-top:40px}
+ .gl{min-height:0;padding:22px 0 8px}
+ .line{font-size:25px}
+ .mg{border-left:0;padding:10px 0 22px 0;border-left:3px solid transparent}
+ .mg{padding-left:0}
+ .fix{font-size:18px}
+ .ask{grid-template-columns:1fr;margin-top:26px}
+ .ask .btn{width:100%}
+ .bar{margin:0 22px}
+ .after{padding:72px 0 60px}
+}
+</style>
+</head>
+<body>
+<nav><div class="w">
+ <a class="brand" href="/"><img src="/img/logo-3d.png" alt="" width="38" height="38"><b>HARITT DEVELOPERS</b></a>
+ <div class="nl"><a href="/services/">Solutions</a><a href="/how-we-work/">How we work</a><a href="/work/">Work</a><a href="/about/">About</a><a href="https://portal.developers.haritt.com">Client Login</a></div>
+ <a class="btn" href="/first-look/"><span class="dt">Start a conversation</span><span class="mb">Start</span></a>
+</div></nav>
+
+<main>
+<section class="proof"><div class="w">
+ <div class="sheet">
+  <span class="crop c1"></span><span class="crop c2"></span><span class="crop c3"></span><span class="crop c4"></span>
+  <span class="slug">Haritt Developers · Business solutions partner</span>
+  <svg class="reg" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#15130F"/><path d="M11 0v22M0 11h22" stroke="#15130F"/><circle cx="11" cy="11" r="2.4" fill="#E8461F"/></svg>
+
+  <h1><span>Tell us what’s not working.</span> <span class="o">We build the fix.</span></h1>
+  <div class="lede">
+   <p>Websites, apps, online selling, automation and marketing, chosen for your business, not from a fixed menu. We understand the problem first, then build what solves it.</p>
+   <form class="ask" action="/first-look/" method="get">
+    <label for="q">What’s not working in your business? Say it in your own words.</label>
+    <input id="q" name="q" type="text" autocomplete="off" placeholder="e.g. We miss calls after 7 pm">
+    <button class="btn or" type="submit">Start a conversation <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M221.66 133.66l-72 72a8 8 0 01-11.32-11.32L196.69 136H40a8 8 0 010-16h156.69l-58.35-58.34a8 8 0 0111.32-11.32l72 72a8 8 0 010 11.32z"/></svg></button>
+    <p class="alt">No phone number needed. Already know what you want? <a href="/first-look/">Tell us directly</a>.</p>
+   </form>
+  </div>
+
+  <div class="galley" id="gal" aria-live="polite">
+   <div class="gl"><small>What businesses tell us</small><span class="line" id="ln">Customers search for us, but find someone else.</span><span class="caret" aria-hidden="true">‸</span></div>
+   <div class="mg"><small>What we build</small><p class="fix" id="fx">A website and Google profile that show up, and turn visits into enquiries.</p><p class="what" id="wt">Website · Google Business profile · SEO</p>
+    <div class="pager" id="pg" role="tablist" aria-label="Examples"></div></div>
+  </div>
+
+ </div>
+ <div class="bar" aria-hidden="true"><i style="background:#15130F"></i><i style="background:#E8461F"></i><i style="background:#F07A5C"></i><i style="background:#F6AE9A"></i><i style="background:#FBD9CF"></i><i style="background:#E6E2DC"></i></div>
+</div></section>
+
+<section class="after"><div class="w">
+ <h2>We start with what your business needs to grow. Then we choose the technology.</h2>
+ <p>(Next section of the homepage continues here.)</p>
+</div></section>
+</main>
+<span class="note">Mock · hero only</span>
+
+<script>
+(()=>{
+const D=[
+ ['Customers search for us, but find someone else.','A website and Google profile that show up, and turn visits into enquiries.','Website · Google Business profile · SEO'],
+ ['Enquiries come on calls, WhatsApp and email. Some get missed.','One simple system where every enquiry has an owner and a reply.','Web app · WhatsApp · CRM'],
+ ['My team spends hours on Excel and copy-paste.','Automation that creates invoices, sends updates and keeps records for you.','Automation · Dashboards'],
+ ['People buy once and then forget us.','Reminders, offers and an app that bring customers back.','Mobile app · WhatsApp · Loyalty'],
+ ['We want to sell online, but don’t know where to start.','The right channel for you: your own store, or Amazon and Flipkart, set up and running.','E-commerce · Marketplaces · Payments']
+];
+const g=document.getElementById('gal'),ln=document.getElementById('ln'),fx=document.getElementById('fx'),wt=document.getElementById('wt'),pg=document.getElementById('pg');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;let i=0,t,paused=false;
+D.forEach((_,k)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Example '+(k+1));b.innerHTML='<i></i>';b.onclick=()=>{show(k);restart()};pg.appendChild(b)});
+function show(k){i=k;g.classList.remove('on');[...pg.children].forEach((b,j)=>b.setAttribute('aria-current',j===k));
+ setTimeout(()=>{ln.textContent=D[k][0];fx.textContent=D[k][1];wt.textContent=D[k][2];requestAnimationFrame(()=>g.classList.add('on'))},RM?0:260)}
+function restart(){clearInterval(t);if(!RM)t=setInterval(()=>{if(!paused)show((i+1)%D.length)},5200)}
+g.addEventListener('pointerenter',()=>paused=true);g.addEventListener('pointerleave',()=>paused=false);
+document.getElementById('q').addEventListener('focus',()=>paused=true);
+show(0);restart();
+})();
+</script>
+</body>
+</html>
