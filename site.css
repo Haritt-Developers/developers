@@ -691,6 +691,7 @@ footer .bot a:first-child{margin-left:0}
 .wk1.reset .trio{width:100%;max-width:640px;padding-top:30px}
 .wk1.verse .wkv{background:#ECEDF8;background-image:radial-gradient(60% 70% at 80% 30%,rgba(124,92,224,.2),transparent 70%)}.wk1.verse .duo{width:100%;max-width:680px}
 .wk1.haritt .wkv{background:#F1E9DF}
+.wk1.wed .wkv{background:#F6EFE3}.wk1.wed .duo{width:100%;max-width:680px}
 .hmk{position:relative;width:100%;max-width:680px;padding:0 0 0 18%}.hmk>img{position:absolute;width:20%;border-radius:22%;z-index:2;box-shadow:0 20px 40px -20px rgba(138,3,5,.6)}
 .hmk>img:first-child{left:0;top:10%}.hmk>img:nth-child(2){left:6%;top:48%}
 /* lightbox */
