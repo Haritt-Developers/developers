@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">
+<title>You're invited to a meeting · Haritt Developers</title><meta property="og:type" content="website"><meta property="og:site_name" content="Haritt Developers">
+<meta property="og:title" content="You're invited to a meeting"><meta property="og:description" content="Haritt Developers · Open the link for the time and how to join."><meta name="description" content="Haritt Developers · Open the link for the time and how to join.">
+<meta property="og:image" content="https://developers.haritt.com/meet/card.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Haritt Developers meeting invite"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://haritt.com/admin/logos/haritt-developers.png"><style>body{margin:0;background:#FAF7F2}@media(prefers-color-scheme:dark){body{background:#0E0F12}}</style></head><body>
+<script>// haritt.com/meet/<code>: share link for a meeting (Admin > Team meetings). <code> = 12 random letters (old links: <n>-<4 letters>).
+// Link previews (WhatsApp, Gmail, …) only get a plain brand card "You're invited to a meeting": no title, date, names or numbers in the tags.
+// The page itself shows the meeting; on a phone it opens the call straight away.
+// Data: Firestore meetPub/<code> (public read, written by Team meetings editors). Everything else on haritt.com is static files.
+const DOCS = 'https://firestore.googleapis.com/v1/projects/harsh-reset/databases/(default)/documents';
+const AK = 'AIzaSyDggasAVdqpvamkn1xeex2NmPUqG9JiZJ4';
+const CSS = "@font-face{font-family:HInter;src:url(f/inter-400.woff2) format(\"woff2\");font-weight:400;font-display:swap}\n@font-face{font-family:HInter;src:url(f/inter-600.woff2) format(\"woff2\");font-weight:600;font-display:swap}\n@font-face{font-family:HInter;src:url(f/inter-700.woff2) format(\"woff2\");font-weight:700;font-display:swap}\n:root{--bg:#FAF7F2;--card:#fff;--ink:#1C1917;--soft:#6B635A;--line:#ECE6DE;--acc:#8B0D0D;--acc2:#A3141B}\n@media(prefers-color-scheme:dark){:root{--bg:#0E0F12;--card:#17181C;--ink:#F2EEE8;--soft:#A39B91;--line:#26272C;--acc:#C8323A;--acc2:#D9434B}}\n*{box-sizing:border-box}html,body{margin:0}\nbody{background:var(--bg);color:var(--ink);font:16px/1.5 HInter,Inter,system-ui,-apple-system,\"Segoe UI\",sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:clamp(16px,5vw,48px) 16px calc(20px + env(safe-area-inset-bottom))}\n.c{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}\n.p{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;background:#1a0c0c}\n.b{padding:22px 24px 24px}\n.k{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}\nh1{margin:6px 0 4px;font-size:26px;line-height:1.2;letter-spacing:-.02em}\n.m{color:var(--soft);font-size:15px}\n.m b{color:var(--ink);font-weight:600}\n.j{margin-top:20px;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 16px HInter,Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,transform .15s}\n.j:hover{background:var(--acc2)}.j:active{transform:scale(.98)}\n.j svg{width:20px;height:20px}\n.s{margin-top:10px;text-align:center;font-size:13px;color:var(--soft);min-height:20px}\n.r{display:flex;gap:8px;margin-top:14px}\n.g{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:600 14px HInter,Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}\n.g svg{width:18px;height:18px}\n.f{margin-top:auto;padding-top:24px;font-size:12.5px;color:var(--soft);letter-spacing:.04em}\n.f b{font-weight:600;letter-spacing:.14em}\n@media(max-width:520px){.c{border:0;border-radius:18px}.b{padding:18px 18px 20px}h1{font-size:23px}}";
+const WA = "<svg viewBox=\"0 0 24 24\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35M12 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.89-9.88 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.88 9.88m8.41-18.3A11.81 11.81 0 0 0 12 0C5.46 0 .13 5.33.13 11.89c0 2.1.55 4.14 1.59 5.95L.03 24l6.3-1.65a11.88 11.88 0 0 0 5.67 1.44h.01c6.55 0 11.88-5.33 11.89-11.89 0-3.18-1.24-6.16-3.49-8.41\"/></svg>";
+const CAL = "<svg viewBox=\"0 0 256 256\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z\"/></svg>";
+const PL = { wa: 'WhatsApp video call', meet: 'Google Meet' };
+const BT = { wa: 'Join WhatsApp call', meet: 'Join Google Meet' };
+const RX = { wa: /^https:\/\/call\.whatsapp\.com\/(video|voice)\/[A-Za-z0-9_-]{6,}$/, meet: /^https:\/\/meet\.google\.com\/[a-z0-9-]{8,}$/ };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BR = {
+  hg: { n: 'Haritt Group', site: 'haritt.com', foot: '<b>HARITT GROUP</b> · haritt.com', icon: 'https://haritt.com/admin/haritt-icon.png', acc: '' },
+  hd: { n: 'Haritt Developers', site: 'developers.haritt.com', foot: '<b>HARITT DEVELOPERS</b> · developers.haritt.com', icon: 'https://haritt.com/admin/logos/haritt-developers.png', acc: ':root{--acc:#C2370F;--acc2:#E8461F}@media(prefers-color-scheme:dark){:root{--acc:#E8461F;--acc2:#FF6A3D}}' },
+  hv: { n: 'HV Verse', site: 'thehvverse.com', foot: '© 2026 HV Verse · thehvverse.com', icon: 'https://haritt.com/admin/logos/hv-verse.svg', acc: ':root{--acc:#2E43A6;--acc2:#1D2B72}@media(prefers-color-scheme:dark){:root{--acc:#8B6CFF;--acc2:#A48BFF}}' }
+};
+const brand = m => BR[m.org] ? m.org : 'hg';
+const pad = n => String(n).padStart(2, '0');
+
+function when(m) {
+  if (!m.date) return { day: '', full: '' };
+  const d = new Date(m.date + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Kolkata' });
+  if (!m.time) return { day: d, full: d };
+  const a = m.time.split(':'), h = +a[0];
+  return { day: d, full: d + ', ' + ((h % 12) || 12) + ':' + a[1] + ' ' + (h < 12 ? 'AM' : 'PM') + ' IST' };
+}
+function times(m) {
+  const s = Date.parse(m.date + 'T' + (m.time || '00:00') + ':00+05:30');
+  return { s, e: s + (+m.dur || 60) * 60000 };
+}
+function ics(m, url) {
+  const t = times(m), z = x => new Date(x).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const e = s => String(s || '').replace(/[\\,;]/g, c => '\\' + c).replace(/\n/g, '\\n');
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Haritt//Meetings//EN', 'METHOD:PUBLISH', 'BEGIN:VEVENT', 'UID:meet-' + e(m.code) + '@haritt.com', 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(t.s), 'DTEND:' + z(t.e),
+    'SUMMARY:' + e(m.title + ' · ' + BR[brand(m)].n), 'LOCATION:' + e(m.link || m.where || ''), 'URL:' + url, 'DESCRIPTION:' + e((m.about || '') + '\n\nJoin: ' + url), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+}
+function page(m, code, url) {
+  const w = when(m), t = times(m), now = Date.now(), link = m.link && RX[m.plat] && RX[m.plat].test(m.link) ? m.link : '';
+  const off = m.status === 'off', ended = !off && (m.status === 'held' || now > t.e + 30 * 60000);
+  const ip = m.plat === 'other', plat = ip ? (m.place || m.where || '') : PL[m.plat] || '';
+  const b = brand(m), B = BR[b];
+  /* tags a crawler reads: brand only, never the meeting itself */
+  const title = "You're invited to a meeting", desc = B.n + ' · Open the link for the time and how to join.';
+  const card = 'https://haritt.com/meet/card-' + b + '.jpg', img = m.poster ? url + '/p.jpg?v=' + m.at : '';
+  const state = off ? 'This meeting is cancelled.' : ended ? 'This meeting has ended.' : '';
+  const go = !state && link;
+  const e2 = t.e ? new Date(t.e).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' }).replace(/\s?(am|pm)/i, (x, y) => ' ' + y.toUpperCase()) : '';
+  const yr = m.date ? new Date(m.date + 'T12:00:00+05:30').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }).replace(/,(\s\d{4})$/, '$1') : '';
+  const st = m.time ? w.full.split(', ').pop().replace(' IST', '') : '', dur = +m.dur || 0, len = dur ? (Math.floor(dur / 60) ? Math.floor(dur / 60) + ' hr' : '') + (Math.floor(dur / 60) && dur % 60 ? ' ' : '') + (dur % 60 ? dur % 60 + ' min' : '') : '';
+  const rows = [['Date', yr], ['Time', st ? st + (e2 ? ' – ' + e2 : '') + ' IST' : ''], ['Length', len], [ip ? 'Venue' : 'Where', plat]].filter(r => r[1]);
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex, nofollow">'
+    + '<title>' + esc(title) + ' · ' + esc(B.n) + '</title><meta property="og:type" content="website"><meta property="og:site_name" content="' + esc(B.n) + '"><meta property="og:url" content="' + esc(url) + '">'
+    + '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '"><meta name="description" content="' + esc(desc) + '">'
+    + '<meta property="og:image" content="' + esc(card) + '"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="' + esc(B.n) + ' meeting invite"><meta name="twitter:card" content="summary_large_image">'
+    + '<meta name="theme-color" content="#FAF7F2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0E0F12" media="(prefers-color-scheme: dark)"><link rel="icon" href="' + B.icon + '"><style>' + CSS + B.acc + XCSS + '</style></head><body><main class="c">'
+    + (img ? '<img class="p" src="' + esc(img) + '" alt="Meeting poster" width="1200" height="675">' : '')
+    + '<div class="b"><div class="k">' + esc(m.cat || (b === 'hg' ? 'Team meeting' : 'Meeting')) + (off ? ' <span class="x">Cancelled</span>' : '') + '</div><h1>' + esc(m.title) + '</h1>'
+    + (rows.length ? '<dl class="d">' + rows.map(r => '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>').join('') + '</dl>' : '')
+    + (go ? '<a class="j" id="go" href="' + esc(link) + '">' + (m.plat === 'wa' ? WA : '') + esc(BT[m.plat] || 'Join') + '</a><div class="s" id="st">Starts ' + esc(w.full) + '</div>'
+      : '<div class="s" style="margin-top:18px">' + esc(state || (ip ? 'See you there.' : 'The call link will be here soon.')) + '</div>')
+    + (!state && m.date && m.time ? '<div class="r"><a class="g" href="' + esc(url) + '/cal.ics">' + CAL + 'Add to calendar</a></div>' : '')
+    + '</div></main><div class="f">' + B.foot + '</div>'
+    + (go ? '<script>(function(){if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&!/[?&]stay\\b/.test(location.search)){document.getElementById("st").textContent="Opening the call…";setTimeout(function(){location.href=document.getElementById("go").href},350)}})()<\/script>' : '')
+    + '</body></html>';
+}
+const XCSS = '.d{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--line);font-size:15px}.d dt{color:var(--soft)}.d dd{margin:0;font-weight:600}.x{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;font-size:11px}';
+function gone() {
+  return new Response('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Meeting link · Haritt Group</title><style>' + CSS + '</style></head><body><main class="c"><div class="b"><div class="k">Meeting</div><h1>This meeting link is not available</h1><div class="m">Ask the person who shared it for the latest link.</div></div></main><div class="f"><b>HARITT GROUP</b> · haritt.com</div></body></html>',
+    { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+}
+
+(function(){
+var code=(location.search.slice(1).split('&')[0]||location.hash.slice(1)).toLowerCase();
+function show(h){document.open();document.write(h);document.close();}
+function gone(){show('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Meeting link · Haritt Developers</title><style>'+CSS+BR.hd.acc+'</style></head><body><main class="c"><div class="b"><h1>This meeting link isn\u2019t working</h1><div class="s" style="margin-top:12px">It may have been removed. Ask the person who sent it for a new one.</div></div></main><div class="f">'+BR.hd.foot+'</div></body></html>');}
+if(!/^[a-z2-9]{12}$/.test(code)){gone();return;}
+fetch(DOCS+'/meetPub/'+code+'?key='+AK,{cache:'no-store'}).then(function(r){return r.status===200?r.json():null}).then(function(j){
+ if(!j||!j.fields){gone();return;} var F=j.fields,m={}; try{m=JSON.parse((F.json||{}).stringValue||'{}')}catch(e){gone();return;}
+ if(!m.title){gone();return;} m.at=+((F.at||{}).integerValue||0); m.code=code; var url='https://haritt.com/meet/'+code;
+ var h=page(m,code,url); if((F.poster||{}).stringValue) h=h.split(url+'/p.jpg?v='+m.at).join('data:image/jpeg;base64,'+F.poster.stringValue);
+ show(h);
+}).catch(function(){show('<p style="font:16px system-ui;padding:40px">Please check the internet and open the link again.</p>');});
+})();</script></body></html>
