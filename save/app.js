@@ -1,6 +1,6 @@
 // Haritt Save app. Reads a link, shows what it holds, saves it in the chosen quality.
-import { SOURCES, classify, allUrls, firstUrl, fromArchive, fromCommons, fromBluesky, pdsFromDidDoc, fromMastodon, fromFeed, fromPage,
-  fmtBytes, fmtTime, fileNameFor, safeName, kindOfMime, extOf } from './sources.js';
+import { SOURCES, classify, allUrls, firstUrl, fromArchive, fromCommons, fromBluesky, pdsFromDidDoc, fromMastodon, fromFeed, fromPage, fromX, fromVx, fromVimeo, fromStreamable,
+  fmtBytes, fmtTime, fileNameFor, zipNameFor, safeName, kindOfMime, extOf } from './sources.js';
 
 // The page is served from developers.haritt.com/save (GitHub Pages); the API runs on haritt.com's Cloudflare worker.
 const API = location.hostname === 'haritt.com' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? new URL('api/', location.href).pathname : 'https://haritt.com/save/api/';
@@ -70,6 +70,27 @@ async function resolve(c) {
       ]);
       return fromBluesky(thread, pdsFromDidDoc(doc)) || (() => { throw new Fail('not_found'); })();
     }
+    case 'x': {
+      let j = null;
+      try { j = await getJSON(`https://api.fxtwitter.com/status/${c.id}`); } catch (e) { if (e.code === 'not_found' || e.code === 'private') throw e; }
+      if (j && j.code && j.code !== 200) throw new Fail(j.code === 404 ? 'not_found' : j.code === 401 ? 'private' : 'upstream');
+      let r = fromX(j);
+      if (!r) { const v = await getJSON(`https://api.vxtwitter.com/Twitter/status/${c.id}`).catch(e => { throw e.code === 'not_found' ? e : new Fail('upstream'); }); r = fromVx(v); }
+      return r || (() => { throw new Fail('not_found'); })();
+    }
+    case 'vimeo': {
+      const cfg = await getJSON(`https://player.vimeo.com/video/${c.id}/config${c.hash ? `?h=${encodeURIComponent(c.hash)}` : ''}`);
+      return fromVimeo(cfg, c.url) || (() => { throw new Fail('not_found'); })();
+    }
+    case 'streamable': {
+      const j = await getJSON(`https://api.streamable.com/videos/${c.id}`);
+      return fromStreamable(j, c.url) || (() => { throw new Fail('not_found'); })();
+    }
+    case 'tiktok': {
+      const r = await (await viaApi('tiktok', c.url)).json();
+      if (!r || !Array.isArray(r.items)) throw new Fail('upstream');
+      return r;
+    }
     case 'mastodon': {
       const st = await getJSON(`https://${c.host}/api/v1/statuses/${c.id}`);
       return fromMastodon(st, c.host) || (() => { throw new Fail('not_found'); })();
@@ -110,6 +131,7 @@ async function resolve(c) {
       let t; try { t = await getText(c.url); } catch (e) { if (e.code === 'is_media') return resolve({ ...c, kind: 'direct' }); throw e; }
       if (/xml|rss|atom/.test(t.type) || /^\s*<\?xml[\s\S]{0,400}<rss/i.test(t.text)) { const f = fromFeed(t.text, t.final); if (f) return f; }
       const r = fromPage(t.text, t.final);
+      if (c.site === 'pinterest') { r.source = 'Pinterest'; if (/^pinterest$/i.test(r.title)) r.title = 'Pinterest pin'; }
       // check what the page points at: drop links that aren't media, fill in sizes
       await Promise.all(r.items.filter(i => i.kind !== 'image').map(async i => { try { const h = await head(i.options[0].url); i.options[0].size = h.size || 0; if (!h.media) i.drop = 1; } catch { i.drop = 1; } }));
       r.items = r.items.filter(i => !i.drop);
@@ -185,7 +207,7 @@ function metaLine(r, item) {
 
 function render() {
   const r = S.result;
-  const head = `<div class="rhead"><div class="t"><div class="src"><span>${esc(r.source)}</span>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Open original</a>` : ''}</div><h2 class="rt">${esc(r.title)}</h2>${r.by ? `<p class="by">${esc(r.by)}</p>` : ''}</div><button class="close" type="button" data-act="clear" aria-label="Clear result">${I.x}</button></div>`;
+  const head = `<div class="rhead"><div class="t"><div class="src"><span>${esc(r.source)}</span>${r.link ? `<a href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Open original</a>` : ''}</div><h2 class="rt">${esc(r.title)}</h2>${r.by ? `<p class="by">${esc(r.by)}</p>` : ''}${r.note ? `<p class="by">${esc(r.note)}</p>` : ''}</div><button class="close" type="button" data-act="clear" aria-label="Clear result">${I.x}</button></div>`;
   if (!r.items.length) { out.innerHTML = `<div class="card">${head}<div class="msg"><p>${esc(r.empty || 'Nothing to save here.')}</p></div></div>`; return; }
   if (r.items.length === 1) return renderOne(head, r, r.items[0]);
   renderMany(head, r);
@@ -194,8 +216,8 @@ function render() {
 function preview(item, r) {
   const o = item.options[S.opt.get(item.id) || 0], th = thumbOf(item, r);
   if (item.kind === 'image') return `<div class="pv"><img src="${esc(o.kind === 'image' && !o.original && o.url ? o.url : th || o.url)}" alt="${esc(item.alt || item.title)}" referrerpolicy="no-referrer" decoding="async"></div>`;
-  if (item.kind === 'video') return `<div class="pv"><video controls playsinline preload="metadata" ${th ? `poster="${esc(th)}"` : ''} src="${esc(o.url)}"></video></div>`;
-  if (item.kind === 'audio') return `<div class="pv audio">${th ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer">` : ''}<audio controls preload="none" src="${esc(o.url)}"></audio></div>`;
+  if (item.kind === 'video') return `<div class="pv"><video controls playsinline preload="${o.proxy ? 'none' : 'metadata'}" ${th ? `poster="${esc(th)}"` : ''} src="${esc(playUrl(o))}"></video></div>`;
+  if (item.kind === 'audio') return `<div class="pv audio">${th ? `<img src="${esc(th)}" alt="" referrerpolicy="no-referrer">` : ''}<audio controls preload="none" src="${esc(playUrl(o))}"></audio></div>`;
   return `<div class="pv file">${I.file}<span>${esc(o.ext.toUpperCase())} file${o.size ? `, ${fmtBytes(o.size)}` : ''}</span></div>`;
 }
 function renderOne(head, r, item) {
@@ -239,7 +261,8 @@ function renderMany(head, r) {
 }
 
 // ---------- saving ----------
-const fileUrl = (o, name) => `${API}file?url=${encodeURIComponent(o.url)}&name=${encodeURIComponent(name)}`;
+const fileUrl = (o, name, inline) => `${API}file?url=${encodeURIComponent(o.url)}${name ? `&name=${encodeURIComponent(name)}` : ''}${o.page ? `&page=${encodeURIComponent(o.page)}` : ''}${inline ? '&inline=1' : ''}`;
+const playUrl = o => o.proxy ? fileUrl(o, '', true) : o.url;
 function progress(text, frac, done) {
   const p = $('#prog'); if (!p) return;
   p.innerHTML = text ? `<div class="prog${done ? ' done' : ''}"><span>${esc(text)}</span>${frac != null && !done ? `<span class="pb"><i style="width:${Math.round(frac * 100)}%"></i></span>` : ''}${busy && !done ? `<button class="lnk" type="button" data-act="cancel" style="margin:0">Cancel</button>` : ''}</div>` : '';
@@ -323,7 +346,7 @@ async function saveMany() {
     }
     progress('Starting\u2026', 0);
     const blob = await downloadZip(gen()).blob();
-    const zname = safeName(r.title.slice(0, 60) || 'Haritt Save', 'zip');
+    const zname = zipNameFor(r);
     saveBlob(blob, zname); remember(r, files.length); progress(`Saved ${zname}`, 1, true);
   } catch (e) {
     if (e.name === 'AbortError') progress('Cancelled', null, true);
@@ -396,7 +419,7 @@ out.addEventListener('click', e => {
   else if (a === 'photos') saveOne(true);
   else if (a === 'saveN') saveMany();
   else if (a === 'cancel') busy && busy.abort();
-  else if (a === 'copy') { const it = S.result.items[0], o = it.options[S.opt.get(it.id) || 0]; navigator.clipboard.writeText(o.url).then(() => toast('File link copied'), () => toast('Couldn\u2019t copy. Long-press Open original instead.')); }
+  else if (a === 'copy') { const it = S.result.items[0], o = it.options[S.opt.get(it.id) || 0]; navigator.clipboard.writeText(o.proxy ? fileUrl(o, fileNameFor(S.result, it, o)) : o.url).then(() => toast('File link copied'), () => toast('Couldn\u2019t copy. Long-press Open original instead.')); }
   else if (a === 'all') { const all = S.result.items.every(i => S.pick.has(i.id)); S.pick = new Set(all ? [] : S.result.items.map(i => i.id)); render(); }
   else if (a === 'more') { S.shown += 30; render(); }
 });
