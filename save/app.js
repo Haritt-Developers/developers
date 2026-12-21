@@ -1,6 +1,6 @@
 // Haritt Save app. Reads a link, shows what it holds, saves it in the chosen quality.
 import { SOURCES, classify, allUrls, firstUrl, fromArchive, fromCommons, fromBluesky, pdsFromDidDoc, fromMastodon, fromFeed, fromPage, fromX, fromVx, fromVimeo, fromStreamable,
-  fmtBytes, fmtTime, fileNameFor, zipNameFor, safeName, kindOfMime, extOf } from './sources.js';
+  fmtBytes, fmtTime, fileNameFor, zipNameFor, safeName, kindOfMime, extOf, cut } from './sources.js';
 
 // The page is served from developers.haritt.com/save (GitHub Pages); the API runs on haritt.com's Cloudflare worker.
 const API = location.hostname === 'haritt.com' || location.hostname === 'localhost' || location.hostname === '127.0.0.1' ? new URL('api/', location.href).pathname : 'https://haritt.com/save/api/';
@@ -131,7 +131,13 @@ async function resolve(c) {
       let t; try { t = await getText(c.url); } catch (e) { if (e.code === 'is_media') return resolve({ ...c, kind: 'direct' }); throw e; }
       if (/xml|rss|atom/.test(t.type) || /^\s*<\?xml[\s\S]{0,400}<rss/i.test(t.text)) { const f = fromFeed(t.text, t.final); if (f) return f; }
       const r = fromPage(t.text, t.final);
-      if (c.site === 'pinterest') { r.source = 'Pinterest'; if (/^pinterest$/i.test(r.title)) r.title = 'Pinterest pin'; }
+      if (c.site === 'pinterest') {
+        r.source = 'Pinterest'; if (r.by === 'Pinterest') r.by = '';
+        const t = r.title.split(' | ')[0].replace(/\[(Video|Photo|Image)\]/gi, '').replace(/(^|\s)#\S+/g, ' ').replace(/\s+/g, ' ').trim();
+        r.title = t && !/^pinterest$/i.test(t) ? cut(t) : 'Pinterest pin';
+        const vids = r.items.filter(i => i.kind === 'video').length, pics = r.items.filter(i => i.kind === 'image').length;
+        for (const i of r.items) i.title = i.kind === 'video' ? (vids > 1 ? i.title : 'Video') : (pics > 1 ? i.title : 'Photo');
+      }
       // check what the page points at: drop links that aren't media, fill in sizes
       await Promise.all(r.items.filter(i => i.kind !== 'image').map(async i => { try { const h = await head(i.options[0].url); i.options[0].size = h.size || 0; if (!h.media) i.drop = 1; } catch { i.drop = 1; } }));
       r.items = r.items.filter(i => !i.drop);
@@ -378,7 +384,7 @@ async function go(text, opts = {}) {
   text = (text ?? link.value).trim(); if (!text) { link.focus(); return; }
   if (form.classList.contains('multi')) { const urls = allUrls(text); if (urls.length > 1) return bulk(urls); text = urls[0] || text; }
   const c = classify(text);
-  if (c.kind === 'invalid') { message('That doesn\u2019t look like a link', 'Paste a full link, like https://archive.org/details/\u2026'); return; }
+  if (c.kind === 'invalid') { message('That doesn\u2019t look like a link', 'Paste the full link of a post or file, like https://x.com/\u2026 or https://www.tiktok.com/@\u2026'); return; }
   if (c.kind === 'blocked') { message(`${c.block.name} isn\u2019t supported`, c.block.why, c.block.alt); return; }
   if (c.kind === 'unsupported') { message(`${c.label} can\u2019t be saved`, c.why); return; }
   const ask = Symbol(); go.cur = ask;
