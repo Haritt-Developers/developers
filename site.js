@@ -89,6 +89,105 @@ function cases(){
 }
 function rv(){if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;var main=document.querySelector('main')||document.body;var secs=[].slice.call(main.querySelectorAll('section,.phero,.band,.cta,header:not(.hv)')).filter(function(s){return !s.closest('.hv')&&!s.parentElement.closest('section,.phero,.band')});var els=[];function grp(el){var k=[].slice.call(el.children).filter(function(c){return c.offsetHeight>0});var d=getComputedStyle(el).display;return k.length>=3&&/grid|flex/.test(d)?k:null}secs.forEach(function(s){var w=s.querySelector('.w')||s;[].slice.call(w.children).forEach(function(c){if(c.offsetHeight<1||c.classList.contains('jy'))return;var g=grp(c);if(g){g.forEach(function(x,i){x.style.setProperty('--dl',Math.min(i,6)*80+'ms');els.push(x)})}else{els.push(c)}})});var lastP=null,n=0;els.forEach(function(e){if(e.classList.contains('rv'))return;if(!e.style.getPropertyValue('--dl')){n=e.parentNode===lastP?n+1:0;lastP=e.parentNode;e.style.setProperty('--dl',Math.min(n,4)*90+'ms')}e.classList.add('rv')});var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -6% 0px',threshold:.06});els.forEach(function(e){io.observe(e)})}
 if(!window.__sc){window.__sc=1;var _sc=function(){document.body.classList.toggle('scrolled',scrollY>8)};addEventListener('scroll',_sc,{passive:true});_sc()}
-window.dvInit=function(){onLinks();menu(false);if(document.getElementById('zgc'))home();form();cases();rv()};
+/* Business Insights: plans toggle + checkout (Dec 2026). Prices come from data-cfg, built from design/v4/insights.py PLANS.
+   Flow: POST {api}/checkout -> Razorpay subscription id -> Razorpay Checkout -> POST {api}/confirm (server checks the signature) -> done screen.
+   The server, not this page, decides prices and turns Insights on. */
+function ins(){
+ var R=function(n){n=Math.round(+n||0);var s=String(n),l=s.slice(-3),r=s.slice(0,-3);return '₹'+(r?r.replace(/\B(?=(\d{2})+(?!\d))/g,',')+','+l:l)};
+ // Are paid plans on sale? The billing worker says so once its Razorpay keys are in. Until then: Free only, paid = "Talk to us".
+ function status(api){return window.__insS||(window.__insS=fetch(api+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json()}).catch(function(){return {ok:false}}))}
+ // plans page: monthly / yearly switch
+ var pg=document.querySelector('.ins-plans'),gr=pg&&pg.querySelector('.pcs[data-api]');
+ if(gr&&!gr.__on){gr.__on=1;status(gr.dataset.api).then(function(s){if(s&&s.pay)return;
+  gr.querySelectorAll('a[data-buy]').forEach(function(a){if(a.dataset.buy==='free')return;a.removeAttribute('data-buy');a.href='/first-look/?need=business-insights';a.textContent='Talk to us';a.classList.add('ghost')})})}
+ if(pg&&!pg.__on){pg.__on=1;var tb=pg.querySelectorAll('.cyc button');
+  tb.forEach(function(b){b.onclick=function(){var y=b.dataset.cyc==='y';tb.forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+   pg.querySelectorAll('[data-m]').forEach(function(e){e.textContent=e.dataset[y?'y':'m']});
+   pg.querySelectorAll('[data-buy]').forEach(function(a){a.href='/business-insights/buy/?plan='+a.dataset.buy+(y?'&cycle=y':'')});
+   track('insights_cycle',{cycle:y?'yearly':'monthly'})}})}
+ var co=document.getElementById('co');if(!co||co.__on)return;co.__on=1;
+ var C=JSON.parse(co.dataset.cfg),q=new URLSearchParams(location.search),$=function(i){return document.getElementById(i)};
+ var P={};C.plans.forEach(function(p){P[p.id]=p});
+ var st={plan:P[q.get('plan')]&&P[q.get('plan')].buy?q.get('plan'):'growth',cyc:q.get('cycle')==='y'?'y':'m',code:'',credit:0};
+ var f=$('coForm'),pb=f.querySelectorAll('.co-plans button'),cb=f.querySelectorAll('.cyc button'),msg=$('coMsg'),busy=false,pay=true;
+ function off(b){return b.getAttribute('aria-disabled')==='true'}
+ function nextDate(y){var d=new Date();d.setMonth(d.getMonth()+(y?12:1));return d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}
+ function paint(){var p=P[st.plan],y=st.cyc==='y',amt=y?p.y:p.m,fr=p.free,cr=fr?0:Math.min(st.credit,C.setup+amt),due=fr?0:C.setup+amt-cr;
+  pb.forEach(function(b){b.setAttribute('aria-checked',b.dataset.plan===st.plan);b.tabIndex=b.dataset.plan===st.plan?0:-1});
+  cb.forEach(function(b){b.setAttribute('aria-pressed',(b.dataset.cyc==='y')===y)});
+  $('sName').textContent=p.name+' plan';$('sLim').textContent=p.lim.join(' · ');
+  f.querySelector('.cyc').hidden=fr;$('sSetupR').hidden=fr;$('coCode').hidden=fr;
+  $('sPlanL').textContent=fr?'Free plan':p.name+(y?', first year':', first month');$('sPlan').textContent=R(amt);
+  $('sSetup').textContent=R(C.setup);$('sTot').textContent=R(due);
+  $('sCredR').hidden=!cr;$('sCredL').textContent='Haritt credit '+st.code;$('sCred').textContent='−'+R(cr);
+  $('sNext').textContent=fr?'No payment now or later. Move to a paid plan any time, and your data stays.':(cr>C.setup?'Your first '+(y?'year':'month')+' is covered by your credit. Then '+R(amt)+(y?' a year':' a month')+' from '+nextDate(y)+'.':'Then '+R(amt)+(y?' a year':' a month')+', renewing on '+nextDate(y)+'.')+(fr?'':' Cancel any time.');
+  $('coPayT').textContent=fr?'Start free':due?'Pay '+R(due):'Confirm with Razorpay';
+  var u=new URL(location.href);u.searchParams.set('plan',st.plan);if(y)u.searchParams.set('cycle','y');else u.searchParams.delete('cycle');history.replaceState(null,'',u)}
+ pb.forEach(function(b,i){b.onclick=function(){if(off(b))return;st.plan=b.dataset.plan;paint();outCheck();recheck()};
+  b.onkeydown=function(e){if(e.key==='ArrowRight'||e.key==='ArrowLeft'){var d=e.key==='ArrowRight'?1:pb.length-1,j=i,n;do{j=(j+d)%pb.length;n=pb[j]}while(off(n)&&j!==i);n.click();n.focus();e.preventDefault()}}});
+ cb.forEach(function(b){b.onclick=function(){st.cyc=b.dataset.cyc;paint();recheck()}});
+ var ct=$('coCodeT'),cbx=$('coCodeBox'),cin=$('coCodeIn'),cm=$('coCodeMsg');
+ function cmsg(t,ok){cm.textContent=t;cm.hidden=!t;cm.classList.toggle('ok',!!ok)}
+ ct.onclick=function(){var o=cbx.hidden;cbx.hidden=!o;ct.setAttribute('aria-expanded',o);if(o)cin.focus()};
+ function applyCode(c,quiet){c=String(c||'').trim().toUpperCase();if(!c){cmsg('Enter the code from your gift card or offer.');return}
+  $('coApply').disabled=true;$('coApply').textContent='Checking';
+  api('/voucher',{code:c,plan:st.plan,cycle:st.cyc,email:$('coMail').value.trim()}).then(function(r){
+   if(r&&r.ok){st.code=r.code;st.credit=r.amt;cmsg((r.label||'Haritt credit')+' '+r.code+' applied. '+R(r.amt)+' off your first payment.',true);track('insights_code',{ok:1})}
+   else{st.code='';st.credit=0;cmsg((r&&r.error)||'This code is not valid.');if(!quiet)cin.focus()}paint()})
+  .catch(function(){st.code='';st.credit=0;cmsg('We could not check the code. Check your internet and try again.');paint()})
+  .then(function(){$('coApply').disabled=false;$('coApply').textContent='Apply'})}
+ function recheck(){if(st.code&&!P[st.plan].free)applyCode(st.code,true)}
+ $('coApply').onclick=function(){applyCode(cin.value)};
+ cin.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();applyCode(cin.value)}};
+ function say(t){msg.textContent=t;msg.hidden=!t;if(t)msg.scrollIntoView({block:'nearest',behavior:'smooth'})}
+ function err(el,m){var box=el.closest('.fld'),n=box&&box.querySelector('.err');if(!m){el.classList.remove('bad');el.removeAttribute('aria-invalid');if(n)n.remove();return true}
+  el.classList.add('bad');el.setAttribute('aria-invalid','true');if(!n){n=document.createElement('div');n.className='err';n.id=el.id+'E';el.setAttribute('aria-describedby',n.id);box.appendChild(n)}n.textContent=m;return false}
+ function phone(){var d=$('coPhone').value.replace(/\D/g,'');if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);if(d.length===11&&d[0]==='0')d=d.slice(1);return d}
+ function outCheck(){var o=+$('coOut').value,fr=P[st.plan].free,lim=st.plan==='starter'||fr?1:2;
+  if(o>2)return err($('coOut'),'For 3 or more outlets, the Pro plan fits. Book a free assessment and we will set it up with you.');
+  if(o>lim)return err($('coOut'),fr?(pay?'The free plan covers 1 outlet. Choose Growth for 2 outlets.':'The free plan covers 1 outlet. For 2 outlets, book a free assessment and we will set up a paid plan with you.'):'Starter covers 1 outlet. Choose Growth for 2 outlets.');return err($('coOut'))}
+ $('coOut').onchange=outCheck;
+ function check(){var ok=true,first=null;function t(el,m){if(!err(el,m)){ok=false;first=first||el}}
+  t($('coBiz'),$('coBiz').value.trim().length<2?'Enter your business name.':'');
+  t($('coCity'),$('coCity').value.trim().length<2?'Enter your city.':'');
+  t($('coName'),$('coName').value.trim().length<2?'Enter your name.':'');
+  t($('coPhone'),/^[6-9]\d{9}$/.test(phone())?'':'Enter a 10-digit Indian mobile number.');
+  t($('coMail'),/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('coMail').value.trim())?'':'Enter an email address like name@example.com.');
+  if(!outCheck()){ok=false;first=first||$('coOut')}
+  if(!ok){first.focus();say('');return false}
+  if(!$('coAgree').checked){say('Please tick the box to agree to the plan terms.');$('coAgree').focus();return false}
+  return true}
+ ['coBiz','coCity','coName','coPhone','coMail'].forEach(function(i){$(i).addEventListener('input',function(){if($(i).classList.contains('bad'))err($(i))})});
+ function api(path,body){return fetch(C.api+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return {ok:false,error:'The payment server sent an unreadable reply. Nothing was charged. Please try again.'}})})}
+ function rzp(){return window.Razorpay?Promise.resolve():new Promise(function(ok,no){var s=document.createElement('script');s.src='https://checkout.razorpay.com/v1/checkout.js';s.onload=ok;s.onerror=function(){no(new Error('load'))};document.head.appendChild(s)})}
+ function hold(on,t){busy=on;var b=$('coPay');b.disabled=on;b.classList.toggle('wait',on);if(on)$('coPayT').textContent=t;else paint()}
+ function done(r,me){co.hidden=true;$('coTest').hidden=true;var d=$('coDone');d.hidden=false;
+  var p=P[st.plan],y=st.cyc==='y',fr=p.free;$('dHead').textContent=fr?'Your free plan is ready. Welcome to Business Insights.':'Payment received. Welcome to Business Insights.';
+  $('dLead').textContent=fr?'Business Insights for '+me.business+' is on, with one outlet and one report source.':'Your '+p.name+' plan for '+me.business+' is active. We have sent a receipt to your email.';$('dMail').textContent=me.email;
+  var rows=fr?[['Plan','Free'],['Price','₹0, no card']]:[['Paid',R(r.amount!=null?r.amount:(y?p.y:p.m)+C.setup)],['Haritt credit',r.credit?'−'+R(r.credit)+' ('+st.code+')':''],['Plan',p.name+(y?', yearly':', monthly')],['Next renewal',r.next||nextDate(y)],['Payment ID',r.payment||'']];
+  $('dRcpt').innerHTML='';rows.forEach(function(x){if(!x[1])return;var w=document.createElement('div'),a=document.createElement('dt'),b=document.createElement('dd');a.textContent=x[0];b.textContent=x[1];w.appendChild(a);w.appendChild(b);$('dRcpt').appendChild(w)});
+  var steps=d.querySelectorAll('.co-after.big li');steps[2].innerHTML=fr?'<b>See your numbers.</b> Your dashboard and busy hours appear as soon as your report is read.':'<b>Get your first insights.</b> Your analyst checks the numbers and your first list follows.';
+  d.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});track('insights_paid',{plan:st.plan,cycle:y?'yearly':'monthly'})}
+ f.onsubmit=function(e){e.preventDefault();if(busy)return;say('');if(f.company.value)return;if(!check())return;
+  var me={plan:st.plan,cycle:st.cyc,business:$('coBiz').value.trim(),type:$('coType').value,outlets:+$('coOut').value,city:$('coCity').value.trim(),name:$('coName').value.trim(),phone:phone(),email:$('coMail').value.trim().toLowerCase(),code:P[st.plan].free?'':st.code};
+  var fr=P[st.plan].free;hold(true,fr?'Setting up your free plan':'Starting secure payment');track('insights_checkout',{plan:st.plan});
+  api('/checkout',me).then(function(r){if(!r||!r.ok)throw new Error(r&&r.error||(fr?'Could not start your free plan. Please try again.':'Could not start the payment. Nothing was charged. Please try again.'));
+   if(r.free){done(r,me);return null}
+   return rzp().then(function(){return r},function(){throw new Error('The payment window did not load. Check your internet and try again. Nothing was charged.')})})
+  .then(function(r){if(!r)return;var rz=new window.Razorpay({key:r.key,subscription_id:r.subscription,name:'Haritt Developers',description:'Business Insights, '+P[st.plan].name,
+    prefill:{name:me.name,email:me.email,contact:'+91'+me.phone},notes:{checkout:r.checkout},theme:{color:'#15130F'},
+    handler:function(x){hold(true,'Confirming payment');api('/confirm',{checkout:r.checkout,payment:x.razorpay_payment_id,subscription:x.razorpay_subscription_id,signature:x.razorpay_signature})
+     .then(function(c){if(c&&c.ok){done(c,me)}else{hold(false);say(c&&c.error||'We could not confirm the payment yet. If money left your account, it will show in your Project Space within a few minutes, or write to developers@haritt.com.')}})
+     .catch(function(){hold(false);say('We could not reach our server to confirm. If money left your account, write to developers@haritt.com with the payment ID '+x.razorpay_payment_id+'.')})},
+    modal:{ondismiss:function(){if(busy&&$('coPayT').textContent!=='Confirming payment'){hold(false);say('Payment window closed. Nothing was charged. You can try again.')}}}});
+   rz.on('payment.failed',function(x){var d=x&&x.error&&x.error.description;hold(false);say('The payment did not go through'+(d?': '+d.charAt(0).toLowerCase()+d.slice(1).replace(/\.$/,''):'')+'. No money was taken. Please try again or use another UPI app or card.')});
+   hold(true,'Waiting for payment');rz.open()})
+  .catch(function(x){hold(false);say(x.message)})};
+  paint();
+ status(C.api).then(function(s){$('coTest').hidden=!(s&&s.pay&&s.test);if(s&&s.pay)return;pay=false;$('coSoon').hidden=false;
+  pb.forEach(function(b){if(P[b.dataset.plan].free)return;b.setAttribute('aria-disabled','true');b.querySelector('span').textContent='Opens soon'});
+  if(!P[st.plan].free){st.plan='free';st.code='';st.credit=0;paint();outCheck()}})}
+
+window.dvInit=function(){ins();onLinks();menu(false);if(document.getElementById('zgc'))home();form();cases();rv()};
 window.dvInit();
 })();
