@@ -195,6 +195,11 @@ var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function inr(n){var s=String(Math.round(n)),l=s.slice(-3),r=s.slice(0,-3),p=[];while(r.length>2){p.unshift(r.slice(-2));r=r.slice(0,-2)}if(r)p.unshift(r);return p.concat([l]).join(',')}
 function count(scope){scope.querySelectorAll('[data-count]').forEach(function(el){var to=+el.dataset.count,pre=el.dataset.pre||'';if(still){el.textContent=pre+inr(to);return}var t0=null,d=900;el.textContent=pre+'0';function st(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/d);k=1-Math.pow(1-k,3);el.textContent=pre+inr(to*k);if(k<1&&el.isConnected)requestAnimationFrame(st)}setTimeout(function(){requestAnimationFrame(st)},350)})}
 
+/* story: start drawings when seen, dots follow the swipe on phones */
+var st=document.querySelector('[data-story]');
+if(st){if('IntersectionObserver' in window){var so=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){st.classList.add('on');so.disconnect()}})},{threshold:.25});so.observe(st)}else st.classList.add('on');
+ var dots=document.querySelectorAll('.st-dots i');function dot(){var w=st.firstElementChild.offsetWidth+12,i=Math.min(dots.length-1,Math.round(st.scrollLeft/w));dots.forEach(function(d,j){d.classList.toggle('on',j===i)})}st.addEventListener('scroll',dot,{passive:true});dot()}
+
 /* 01 problems */
 var pbs=document.querySelector('.pbs');
 if(pbs){var ans=JSON.parse(pbs.dataset.ans),picked=[];
