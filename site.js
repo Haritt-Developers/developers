@@ -256,6 +256,9 @@ var cmp=document.querySelector('.cmp');
 if(cmp){var sw=cmp.querySelectorAll('[data-col]');sw.forEach(function(b){b.addEventListener('click',function(){sw.forEach(function(x){x.setAttribute('aria-pressed',x===b)});cmp.dataset.show=b.dataset.col})})}
 }
 
-window.dvInit=function(){ins();hiw();onLinks();menu(false);if(document.getElementById('zgc'))home();form();cases();rv()};
+/* free mini audit: load its reader only on that page */
+function aud(){if(!document.querySelector('.fma[data-aud]'))return;if(window.audInit){window.audInit();return}if(document.getElementById('audJs'))return;var s=document.createElement('script');s.id='audJs';s.src='/js/insights-audit.js?v=f12f341a4e';document.head.appendChild(s)}
+
+window.dvInit=function(){ins();hiw();aud();onLinks();menu(false);if(document.getElementById('zgc'))home();form();cases();rv()};
 window.dvInit();
 })();
