@@ -22,7 +22,7 @@
 <meta property="og:url" content="https://developers.haritt.com/save/">
 <link rel="preload" href="f/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="f/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 </head>
 <body>
 <header class="top" id="top">
@@ -38,7 +38,7 @@
   <div class="wrap">
     <section class="hero">
       <h1>Save media from a link</h1>
-      <p class="lede">Full quality videos, photos, audio and podcasts from the Internet Archive, Wikimedia Commons, Bluesky, Mastodon, Google Drive, Dropbox and direct file links. No ads and no sign-up.</p>
+      <p class="lede">Full quality videos, photos and audio from X, TikTok, Pinterest, Vimeo, Bluesky, podcasts, the Internet Archive, Google Drive, Dropbox and more. No ads and no sign-up.</p>
       <form class="box" id="form" autocomplete="off" novalidate>
         <div class="field">
           <label class="sr" for="link">Link</label>
@@ -55,9 +55,9 @@
     <section id="out" aria-live="polite"></section>
     <section class="works" id="works">
       <h2>What you can save</h2>
-      <p>Haritt Save reads sources that allow saving, and keeps the original quality.</p>
+      <p>Haritt Save reads public posts and files, and keeps the original quality.</p>
       <div class="wl" id="wl"></div>
-      <p class="notsup">YouTube, Instagram, Facebook, TikTok, X and streaming apps aren&rsquo;t supported. <a href="#" id="whyNot">Why not</a></p>
+      <p class="notsup">YouTube, Instagram, Facebook, Threads and streaming apps aren&rsquo;t supported. <a href="#" id="whyNot">Why not</a></p>
     </section>
   </div>
 </main>
@@ -73,12 +73,17 @@
 
 <dialog id="dHist" aria-labelledby="hHist"><div class="sheet"><div class="sh"><h2 id="hHist">Saved on this device</h2><button class="lnk" id="clearHist" type="button">Clear</button><button class="close" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb hist" id="histList"></div></div></dialog>
 <dialog id="dWhy" aria-labelledby="hWhy"><div class="sheet"><div class="sh"><h2 id="hWhy">What isn&rsquo;t supported</h2><button class="close" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb">
-  <p>Haritt Save only reads sources that allow saving. YouTube, Instagram, Facebook, TikTok, X, Reddit and Pinterest don&rsquo;t allow other apps to download from them in their terms, and several keep posts behind a login. Streaming apps such as Netflix, JioHotstar and Spotify lock their videos and music to their own apps.</p>
-  <p>Haritt Save doesn&rsquo;t get around logins, locks or bot checks. When you paste one of these links, it tells you how to save it with the platform&rsquo;s own tools instead.</p>
+  <p>Haritt Save reads what a site shows to anyone, without signing in. It never signs in to your accounts, and it doesn&rsquo;t get around logins, locks or bot checks.</p>
+  <h3>YouTube</h3>
+  <p>YouTube scrambles its video files so only its own apps and player can play them, and blocks downloads from servers with bot checks. Getting around that isn&rsquo;t allowed. YouTube Premium can save videos for offline viewing in the YouTube app.</p>
+  <h3>Instagram, Facebook, Threads, Snapchat and LinkedIn</h3>
+  <p>These show posts only to people who are signed in. To keep your own posts, use the download-your-data option in each app&rsquo;s settings.</p>
+  <h3>Streaming apps</h3>
+  <p>Netflix, JioHotstar, Prime Video, Spotify and similar apps lock their videos and music so they play only in their own app. Use the app&rsquo;s own Download button.</p>
   <h3>Private and paid content</h3>
-  <p>Only public files can be saved. Private posts, paid courses and anything behind a sign-in stay where they are.</p>
+  <p>Only public posts and files can be saved. Private posts, paid courses and anything behind a sign-in stay where they are.</p>
   <h3>Copyright</h3>
-  <p>Save what you have the right to keep: your own uploads, openly licensed work, public domain media and files shared with you. Licences shown on a result come from the source.</p>
+  <p>Save what you have the right to keep: your own uploads, openly licensed work, public domain media and files shared with you. Posts belong to the people who made them, and some platforms&rsquo; terms don&rsquo;t allow downloads, so you&rsquo;re responsible for how you use what you save.</p>
 </div></div></dialog>
 <dialog id="dPriv" aria-labelledby="hPriv"><div class="sheet"><div class="sh"><h2 id="hPriv">Privacy</h2><button class="close" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb">
   <p>Haritt Save has no accounts, ads, analytics or tracking cookies.</p>
@@ -91,6 +96,6 @@
 </div></div></dialog>
 <dialog id="dInstall" aria-labelledby="hInstall"><div class="sheet"><div class="sh"><h2 id="hInstall">Add to home screen</h2><button class="close" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="sb" id="installBody"></div></div></dialog>
 <div class="toast" id="toast" role="status"></div>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

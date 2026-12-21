@@ -261,7 +261,7 @@ function renderMany(head, r) {
 }
 
 // ---------- saving ----------
-const fileUrl = (o, name, inline) => `${API}file?url=${encodeURIComponent(o.url)}${name ? `&name=${encodeURIComponent(name)}` : ''}${o.page ? `&page=${encodeURIComponent(o.page)}` : ''}${inline ? '&inline=1' : ''}`;
+const fileUrl = (o, name, inline) => `${API}file?url=${encodeURIComponent(o.url)}${name ? `&name=${encodeURIComponent(name)}` : ''}${o.page ? `&page=${encodeURIComponent(o.page)}${o.tt ? `&tt=${o.tt}` : ''}` : ''}${inline ? '&inline=1' : ''}`;
 const playUrl = o => o.proxy ? fileUrl(o, '', true) : o.url;
 function progress(text, frac, done) {
   const p = $('#prog'); if (!p) return;
@@ -299,7 +299,7 @@ async function saveOne(photos) {
   const big = o.size > BLOB_MAX || (!o.size && item.kind === 'video' && !photos);
   if (big && !photos) {
     nativeSave(o, name); remember(r, 1);
-    progress(`Your browser is saving ${name}. Its downloads list shows the progress.`, null, true); return;
+    progress(`Your browser is saving \u2068${name}\u2069. Its downloads list shows the progress.`, null, true); return;
   }
   busy = new AbortController(); const act = photos ? 'photos' : 'save1';
   try {
@@ -310,7 +310,7 @@ async function saveOne(photos) {
       if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); } catch (e) { if (e.name !== 'AbortError') throw e; busy = null; progress(''); btnState(act); return; } }
       else saveBlob(blob, name);
     } else saveBlob(blob, name);
-    remember(r, 1); progress(photos ? 'Done. Choose Save Image or Save Video in the share sheet if you haven\u2019t.' : `Saved ${name}`, 1, true);
+    remember(r, 1); progress(photos ? 'Done. Choose Save Image or Save Video in the share sheet if you haven\u2019t.' : `Saved \u2068${name}\u2069`, 1, true);
   } catch (e) {
     if (e.name === 'AbortError') progress('Cancelled', null, true);
     else { progress(''); toast(ERR[e.code] ? ERR[e.code][0] : 'Couldn\u2019t save this file. Try again.'); }
@@ -347,7 +347,7 @@ async function saveMany() {
     progress('Starting\u2026', 0);
     const blob = await downloadZip(gen()).blob();
     const zname = zipNameFor(r);
-    saveBlob(blob, zname); remember(r, files.length); progress(`Saved ${zname}`, 1, true);
+    saveBlob(blob, zname); remember(r, files.length); progress(`Saved \u2068${zname}\u2069`, 1, true);
   } catch (e) {
     if (e.name === 'AbortError') progress('Cancelled', null, true);
     else { progress(''); toast(ERR[e.code] ? ERR[e.code][0] : 'Couldn\u2019t save these files. Try again.'); }

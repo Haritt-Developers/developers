@@ -22,13 +22,13 @@ export const SOURCES = [
 const TOS = 'Its terms don\u2019t allow downloads by other apps, so Haritt Save doesn\u2019t support it.';
 const DRM = 'It protects its videos and music so they play only in its own app, so Haritt Save doesn\u2019t support it.';
 export const BLOCKED = [
-  { hosts: ['youtube.com', 'youtu.be', 'youtube-nocookie.com'], name: 'YouTube', why: TOS, alt: 'With YouTube Premium you can save videos to watch offline in the YouTube app.' },
-  { hosts: ['instagram.com', 'instagr.am'], name: 'Instagram', why: 'Instagram keeps posts behind a login and its terms don\u2019t allow downloads by other apps.', alt: 'To keep your own posts, use Download your information in Instagram\u2019s Accounts Center.' },
-  { hosts: ['facebook.com', 'fb.watch', 'fb.com'], name: 'Facebook', why: 'Facebook keeps posts behind a login and its terms don\u2019t allow downloads by other apps.', alt: 'To keep your own photos and videos, use Download your information in Facebook\u2019s Accounts Center.' },
-  { hosts: ['threads.net', 'threads.com'], name: 'Threads', why: TOS, alt: 'Your own posts are in Download your information in Meta\u2019s Accounts Center.' },
-  { hosts: ['reddit.com', 'redd.it'], name: 'Reddit', why: TOS, alt: 'Your own posts are in Reddit\u2019s data request, under Settings, Privacy.' },
-  { hosts: ['snapchat.com'], name: 'Snapchat', why: TOS, alt: 'Your own Memories can be exported from Snapchat\u2019s My Data page.' },
-  { hosts: ['linkedin.com', 'lnkd.in'], name: 'LinkedIn', why: TOS, alt: 'Your own data is in Settings, Data privacy, Get a copy of your data.' },
+  { hosts: ['youtube.com', 'youtu.be', 'youtube-nocookie.com'], name: 'YouTube', why: 'YouTube scrambles its video files so only its own apps and player can play them, and blocks downloads from servers with bot checks. Getting around that isn\u2019t allowed, so Haritt Save doesn\u2019t do it.', alt: 'With YouTube Premium you can save videos to watch offline in the YouTube app.' },
+  { hosts: ['instagram.com', 'instagr.am'], name: 'Instagram', why: 'Instagram shows posts only to people who are signed in, and Haritt Save never signs in to your accounts or gets around a login.', alt: 'To keep your own posts, use Download your information in Instagram\u2019s Accounts Center.' },
+  { hosts: ['facebook.com', 'fb.watch', 'fb.com'], name: 'Facebook', why: 'Facebook shows posts only to people who are signed in, and Haritt Save never signs in to your accounts or gets around a login.', alt: 'To keep your own photos and videos, use Download your information in Facebook\u2019s Accounts Center.' },
+  { hosts: ['threads.net', 'threads.com'], name: 'Threads', why: 'Threads shows posts only to people who are signed in, and Haritt Save never signs in to your accounts or gets around a login.', alt: 'Your own posts are in Download your information in Meta\u2019s Accounts Center.' },
+  { hosts: ['reddit.com', 'redd.it'], name: 'Reddit', why: 'Reddit links aren\u2019t supported yet.', alt: 'Your own posts are in Reddit\u2019s data request, under Settings, Privacy.' },
+  { hosts: ['snapchat.com'], name: 'Snapchat', why: 'Snapchat shows posts only to people who are signed in, and Haritt Save never signs in to your accounts or gets around a login.', alt: 'Your own Memories can be exported from Snapchat\u2019s My Data page.' },
+  { hosts: ['linkedin.com', 'lnkd.in'], name: 'LinkedIn', why: 'LinkedIn shows posts only to people who are signed in, and Haritt Save never signs in to your accounts or gets around a login.', alt: 'Your own data is in Settings, Data privacy, Get a copy of your data.' },
   { hosts: ['soundcloud.com', 'on.soundcloud.com'], name: 'SoundCloud', why: 'SoundCloud shows a Download option when the artist allows it. Haritt Save doesn\u2019t read SoundCloud links yet.', alt: 'Open the track\u2019s More menu on soundcloud.com and look for Download file.' },
   { hosts: ['twitch.tv'], name: 'Twitch', why: TOS, alt: 'Streamers can download their own past broadcasts from the Twitch creator dashboard.' },
   { hosts: ['netflix.com'], name: 'Netflix', why: DRM, alt: 'Use the Download button in the Netflix app.' },
@@ -372,7 +372,7 @@ function xMedia(m, i, n) {
     const byH = []; for (const o of opts) if (!o.height || !byH.some(x => x.height === o.height)) byH.push(o);
     if (byH[0]) byH[0].label += ', best';
     const kindName = m.type === 'gif' ? 'GIF' : 'Video';
-    return { id: m.id || 'v' + i, title: one ? kindName : `${kindName} ${i + 1}`, kind: 'video', thumb: m.thumbnail_url || '', duration: Math.round(m.duration || 0),
+    return { id: m.id || 'v' + i, title: one ? kindName : `${kindName} ${i + 1}`, kind: 'video', thumb: m.thumbnail_url || '', duration: Math.floor(m.duration || 0),
       ratio: m.width && m.height ? m.width / m.height : 0, options: byH };
   }
   return null;
@@ -436,12 +436,15 @@ export function fromTikTok(data, pageUrl) {
     }
     if (v.playAddr && /^https:/.test(v.playAddr) && !seen.has(v.playAddr)) { const p = Math.min(v.width || v.height || 0, v.height || v.width || 0); opts.push({ label: `Video${p ? `, ${p}p` : ''}, MP4`, url: v.playAddr, size: 0, ext: 'mp4', kind: 'video', height: p, bitrate: 0 }); }
     // phones play H.264 everywhere; H.265 only on newer ones. Highest first, H.264 before H.265 at the same height.
-    opts.sort((x, y) => (y.height - x.height) || ((x.h265 ? 1 : 0) - (y.h265 ? 1 : 0)) || (y.bitrate - x.bitrate));
+    // H.264 plays on every phone and computer, so it comes first; H.265 (HEVC) files are smaller but need a newer device
+    opts.sort((x, y) => ((x.h265 ? 1 : 0) - (y.h265 ? 1 : 0)) || (y.height - x.height) || (y.bitrate - x.bitrate));
     const keep = []; for (const o of opts) if (!keep.some(k => k.height === o.height && !!k.h265 === !!o.h265)) keep.push(o);
-    if (keep.length) { keep[0].label += ', best';
+    for (const o of keep) if (o.h265) o.label = o.label.replace(', HEVC', ', HEVC, smaller file for newer phones');
+    if (keep.length) { keep[0].label += ', plays everywhere';
       items.push({ id: it.id, title: 'Video', kind: 'video', thumb: v.originCover || v.cover || '', duration: Math.round(v.duration || 0), ratio: v.width && v.height ? v.width / v.height : 0, options: keep }); }
   }
-  for (const i of items) for (const o of i.options) { o.page = pageUrl || link; o.proxy = true; }
+  // TikTok signs each file address for the visit that read the page, so the server reads the page again and picks the same file by its place
+  items.forEach((i, ti) => i.options.forEach((o, to) => { o.page = pageUrl || link; o.proxy = true; o.tt = `${ti}.${to}`; }));
   return { source: 'TikTok', title, by: handle ? `${name} (@${handle})` : name, link, thumb: items[0] ? items[0].thumb : '', items,
     empty: items.length ? '' : 'This post has no video or photos that can be saved.' };
 }
