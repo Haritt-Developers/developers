@@ -28,6 +28,7 @@ The name is spelled Haritt, with two Ts. People sometimes type Harit Developers;
 - [Business Insights plans](https://developers.haritt.com/business-insights/): Sales insights for restaurants, cafés and cloud kitchens. Plans from ₹1,499 a month, with a weekly checked list of what changed and what to do next.
 - [Checkout](https://developers.haritt.com/business-insights/buy/): Buy a Business Insights plan from Haritt Developers.
 - [Plan terms](https://developers.haritt.com/business-insights/terms/): How Business Insights plans, payments and data work.
+- [How Business Insights works](https://developers.haritt.com/business-insights/how-it-works/): See how Business Insights turns the sales reports you already have into a short, checked list of what changed and what to try.
 - Parent company: [Haritt Group](https://haritt.com/)
 
 ## Key facts

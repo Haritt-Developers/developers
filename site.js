@@ -188,6 +188,69 @@ function ins(){
   pb.forEach(function(b){if(P[b.dataset.plan].free)return;b.setAttribute('aria-disabled','true');b.querySelector('span').textContent='Opens soon'});
   if(!P[st.plan].free){st.plan='free';st.code='';st.credit=0;paint();outCheck()}})}
 
-window.dvInit=function(){ins();onLinks();menu(false);if(document.getElementById('zgc'))home();form();cases();rv()};
+/* Business Insights: How it works page. Runs on every page change (Next.js, no reloads); does nothing elsewhere. */
+function hiw(){
+var root=document.querySelector('.walk[data-walk]');if(!root||root.dataset.on)return;root.dataset.on='1';
+var still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function inr(n){var s=String(Math.round(n)),l=s.slice(-3),r=s.slice(0,-3),p=[];while(r.length>2){p.unshift(r.slice(-2));r=r.slice(0,-2)}if(r)p.unshift(r);return p.concat([l]).join(',')}
+function count(scope){scope.querySelectorAll('[data-count]').forEach(function(el){var to=+el.dataset.count,pre=el.dataset.pre||'';if(still){el.textContent=pre+inr(to);return}var t0=null,d=900;el.textContent=pre+'0';function st(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/d);k=1-Math.pow(1-k,3);el.textContent=pre+inr(to*k);if(k<1&&el.isConnected)requestAnimationFrame(st)}setTimeout(function(){requestAnimationFrame(st)},350)})}
+
+/* 01 problems */
+var pbs=document.querySelector('.pbs');
+if(pbs){var ans=JSON.parse(pbs.dataset.ans),picked=[];
+ pbs.querySelectorAll('.pbt').forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);var k=b.dataset.p;picked=picked.filter(function(x){return x!==k});if(on)picked.push(k);show(on?k:picked[picked.length-1])})});
+ function show(k){var e=pbs.querySelector('.pb-empty'),a=pbs.querySelector('.pb-ans');if(!k){e.hidden=false;a.hidden=true;return}e.hidden=true;a.hidden=false;
+  document.getElementById('pbA').textContent=ans[k][0];document.getElementById('pbB').textContent=ans[k][1];
+  var n=picked.length;document.getElementById('pbCount').textContent='What Insights would tell you';
+  document.getElementById('pbMore').textContent=n>1?'You ticked '+n+'. Insights answers all of them from the same reports, every week.':'Tick more to see what else your reports can tell you.';
+  var c=pbs.querySelector('.pb-card');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}}
+
+/* 02 walkthrough */
+var tabs=[].slice.call(root.querySelectorAll('[role=tab]')),panes=[].slice.call(root.querySelectorAll('.wp')),cur=0,timer=null,playBtn=root.querySelector('[data-play]'),DUR=[6500,7000,6000,7000,5500];
+function replay(p){p.classList.add('play');if(p.getAnimations)p.getAnimations({subtree:true}).forEach(function(a){try{a.cancel();a.play()}catch(e){}});count(p)}
+function go(i,focus){i=(i+panes.length)%panes.length;cur=i;tabs.forEach(function(t,j){var on=j===i;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});
+ panes.forEach(function(p,j){var on=j===i;p.hidden=!on;p.classList.toggle('on',on);if(!on)p.classList.remove('play')});
+ replay(panes[i]);if(focus)tabs[i].focus();if(timer){clearTimeout(timer);timer=null;sched()}}
+function sched(){root.style.setProperty('--dur',DUR[cur]+'ms');timer=setTimeout(function(){if(!root.isConnected){stop();return}if(cur===panes.length-1){stop();return}go(cur+1)},DUR[cur])}
+function stop(){clearTimeout(timer);timer=null;root.classList.remove('playing');playBtn.setAttribute('aria-pressed','false')}
+function play(){if(cur===panes.length-1)go(0);root.classList.add('playing');playBtn.setAttribute('aria-pressed','true');var t=tabs[cur].querySelector('.wt-bar i');if(t){t.style.animation='none';void t.offsetWidth;t.style.animation=''}sched()}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){stop();go(i)});t.addEventListener('keydown',function(e){var k=e.key;if(k==='ArrowRight'||k==='ArrowLeft'||k==='Home'||k==='End'){e.preventDefault();stop();go(k==='Home'?0:k==='End'?tabs.length-1:cur+(k==='ArrowRight'?1:-1),true)}})});
+root.querySelectorAll('button[data-go]').forEach(function(b){b.addEventListener('click',function(){stop();go(+b.dataset.go);var top=root.getBoundingClientRect().top;if(top<0||top>innerHeight*.4)root.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})})});
+playBtn.addEventListener('click',function(){root.classList.contains('playing')?stop():play()});
+root.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){var hi=b.dataset.lang==='hi',sc=b.closest('.sc');sc.querySelectorAll('.lang button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});sc.querySelectorAll('.f-en').forEach(function(x){x.hidden=hi});sc.querySelectorAll('.f-hi').forEach(function(x){x.hidden=!hi})})});
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){io.disconnect();replay(panes[cur])}})},{threshold:.3});io.observe(root)}else replay(panes[0]);
+
+/* 03 heat map */
+var heat=document.querySelector('.heat');
+if(heat){var AVG=422,cells=heat.querySelectorAll('.hc');cells.forEach(function(c){c.addEventListener('click',function(){cells.forEach(function(x){x.setAttribute('aria-pressed',x===c)});var v=+c.dataset.v,d=c.dataset.d,h=c.dataset.h;
+ document.getElementById('hWhen').textContent=d+', '+h;document.getElementById('hBills').textContent=v;document.getElementById('hAmt').textContent='₹'+inr(v*AVG);
+ var all=[].map.call(cells,function(x){return +x.dataset.v}),mx=Math.max.apply(null,all),mn=Math.min.apply(null,all),note;
+ if(d==='Tuesday'&&/^(3|4) PM/.test(h))note='Tuesday afternoons are much quieter than other days. Insights puts that in your weekly list, with the money it is worth and one thing to try.';
+ else if(v>=mx*.8)note='One of your busiest hours. Make sure you have enough staff and stock of your best sellers ready before it starts.';
+ else if(v<=mn+2)note='A quiet hour on most days, so it is normal here. Insights only flags an hour when it is much quieter than the same hour on other days.';
+ else note='A steady hour. Insights compares each hour with the same hour on other days and tells you only when something stands out.';
+ document.getElementById('hNote').textContent=note})})}
+
+/* 04 plan finder */
+var pf=document.querySelector('.pfd');
+if(pf){var P=JSON.parse(pf.dataset.plans),a={};
+ pf.querySelectorAll('[role=radiogroup]').forEach(function(g){var bs=g.querySelectorAll('button');bs.forEach(function(b){b.addEventListener('click',function(){bs.forEach(function(x){x.setAttribute('aria-checked',x===b)});a[g.dataset.q]=b.dataset.v;res()})})});
+ function res(){if(!a.out||!a.want)return;var o=+a.out,w=a.want,id,why,alt='';
+  if(o>=3||w==='team'){id='pro';why=o>=3?'Pro covers up to five outlets, with branch comparison and a review call every quarter.':'Branch comparison and a review call every quarter come with Pro.';if(o===1)alt='With one outlet, Pro is probably more than you need. Starter gives you weekly checked insights for '+P.starter.m+' a month.'}
+  else if(o===2){id='growth';why='Growth covers two outlets, adds a note from your analyst every week and compares Zomato and Swiggy with dine-in.';if(w==='see')alt='Only want to see your numbers? You can start free with your main outlet and move to Growth when you add the second.'}
+  else if(w==='see'){id='free';why='For one outlet, Free gives you your sales dashboard and busy hours. If that is all you need, Free is more than enough. You do not need to pay.'}
+  else{id='starter';why='Starter gives one outlet a checked list every week of what changed and what to try, plus a monthly PDF report.';alt='Sell a lot on Zomato and Swiggy? Growth compares them with dine-in, for '+P.growth.m+' a month.'}
+  var p=P[id],btn=document.getElementById('pfGo');pf.querySelector('.pf-wait').hidden=true;var r=pf.querySelector('.pf-res');r.hidden=false;
+  document.getElementById('pfName').textContent=p.name;document.getElementById('pfPrice').textContent=id==='free'?'₹0, no card needed':p.m+' a month';
+  document.getElementById('pfWhy').textContent=why;var al=document.getElementById('pfAlt');al.textContent=alt;al.hidden=!alt;
+  if(id==='free'){btn.textContent='Start free';btn.href='/business-insights/buy/?plan=free'}else if(!p.buy){btn.textContent='Talk to us about Pro';btn.href='/first-look/?need=business-insights'}else{btn.textContent='See the '+p.name+' plan';btn.href='/business-insights/#plans'}
+  r.classList.remove('pop');void r.offsetWidth;r.classList.add('pop')}}
+
+/* compare: which paid plan sits next to Free on a phone */
+var cmp=document.querySelector('.cmp');
+if(cmp){var sw=cmp.querySelectorAll('[data-col]');sw.forEach(function(b){b.addEventListener('click',function(){sw.forEach(function(x){x.setAttribute('aria-pressed',x===b)});cmp.dataset.show=b.dataset.col})})}
+}
+
+window.dvInit=function(){ins();hiw();onLinks();menu(false);if(document.getElementById('zgc'))home();form();cases();rv()};
 window.dvInit();
 })();
