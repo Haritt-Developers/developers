@@ -66,7 +66,7 @@ function page(m, code, url) {
     + (go ? '<a class="j" id="go" href="' + esc(link) + '">' + (m.plat === 'wa' ? WA : '') + esc(BT[m.plat] || 'Join') + '</a><div class="s" id="st">Starts ' + esc(w.full) + '</div>'
       : '<div class="s" style="margin-top:18px">' + esc(state || (ip ? 'See you there.' : 'The call link will be here soon.')) + '</div>')
     + (!state && m.date && m.time ? '<div class="r"><a class="g" href="' + esc(url) + '/cal.ics">' + CAL + 'Add to calendar</a></div>' : '')
-    + '</div></main><div class="f">' + B.foot + '</div>'
+    + '</div></main><div class="f">' + B.foot.replace('© 2026', '© ' + Math.max(2026, new Date().getFullYear())) + '</div>'
     + (go ? '<script>(function(){if(/iPhone|iPad|Android/i.test(navigator.userAgent)&&!/[?&]stay\\b/.test(location.search)){document.getElementById("st").textContent="Opening the call…";setTimeout(function(){location.href=document.getElementById("go").href},350)}})()<\/script>' : '')
     + '</body></html>';
 }
