@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><title>Presentation</title>
+<style>
+:root{--c:#8B0D0D}html,body{margin:0;height:100%;overflow:hidden;background:#FBF7F3;color:#231A19;font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .5s}iframe.on{opacity:1}
+/* a phone held upright shows the slides sideways, so that they fill the screen */
+@media(hover:none) and (orientation:portrait){iframe{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+main{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center}main[hidden]{display:none}.b{width:min(340px,100%)}
+h1{font-size:23px;line-height:1.25;letter-spacing:-.02em;margin:0 0 6px}p{margin:0;color:#6F5B58}
+.sp{width:30px;height:30px;margin:0 auto;border-radius:50%;border:3px solid #EBD9D3;border-top-color:var(--c);animation:r .8s linear infinite}@keyframes r{to{transform:rotate(1turn)}}
+input{box-sizing:border-box;width:100%;height:60px;margin-top:20px;border:1.5px solid #E2CFC9;border-radius:15px;background:#fff;color:inherit;font-size:28px;font-weight:650;font-family:inherit;letter-spacing:.32em;text-indent:.32em;text-align:center;font-variant-numeric:tabular-nums}input:focus{outline:3px solid color-mix(in srgb,var(--c) 30%,transparent);border-color:var(--c)}
+button{width:100%;min-height:50px;margin-top:12px;border:0;border-radius:15px;background:var(--c);color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}button:disabled{opacity:.55}.m{min-height:24px;margin-top:12px;color:#A3231C;font-size:14.5px}.m:empty{min-height:0}
+@media(prefers-color-scheme:dark){html,body{background:#131113;color:#F5EEEC}p{color:#B7A8A4}input{background:#1E1B1D;border-color:#3B3335}.m{color:#FF9F95}.sp{border-color:#3B3335;border-top-color:#FF8F86}}
+</style></head><body><main aria-live="polite"><div class="b"><div class="sp" role="status" aria-label="Opening"></div></div></main>
+<script>
+(function(){'use strict';
+var API='https://insights-api.harittgroup.workers.dev/maker',id=location.hash.slice(1),M=document.querySelector('main'),B=M.firstElementChild,code='',K='p:'+id,C={'developers.haritt.com':'#D23C16','thehvverse.com':'#4A46C9'}[location.hostname];
+if(C)document.documentElement.style.setProperty('--c',C);
+try{code=sessionStorage.getItem(K)||''}catch(e){}
+addEventListener('hashchange',function(){location.reload()});
+function ask(x){var o={s:id};if(code)o.code=code;for(var k in x)o[k]=x[k];return fetch(API,{method:'POST',body:JSON.stringify(o)}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:'net'}})}
+function say(h,p,b){B.innerHTML='<h1></h1><p></p>';B.children[0].textContent=h;B.children[1].textContent=p;if(b){var e=document.createElement('button');e.textContent=b;e.onclick=function(){location.reload()};B.appendChild(e)}}
+function door(m){B.innerHTML='<form><h1>Enter the code</h1><p>The person who sent you this link has it.</p><input inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="Code" required><button>Open</button><div class="m" role="alert"></div></form>';var f=B.firstChild,i=f.querySelector('input'),b=f.querySelector('button'),t=f.querySelector('.m');t.textContent=m||'';i.focus();
+function go(){var v=i.value.replace(/\D/g,'');if(v.length<6||b.disabled)return;b.disabled=true;t.textContent='';code=v;open_(function(e){b.disabled=false;code='';t.textContent=e=='wrong'?'This code is not right. Please check it.':e=='tries'?'Too many wrong codes. Please try again in one hour.':'The internet did not work. Please try again.';i.select()})}
+i.oninput=function(){if(i.value.replace(/\D/g,'').length==6)go()};f.onsubmit=function(e){e.preventDefault();go()}}
+function open_(bad){ask({}).then(function(j){if(j.ok){if(code)try{sessionStorage.setItem(K,code)}catch(e){}return play(j.deck)}
+if(j.error=='code')return door();if(bad&&j.error!='none')return bad(j.error);if(j.error=='wrong'){code='';return door()}if(j.error=='tries')return door('Too many wrong codes. Please try again in one hour.');
+if(j.error=='none')return say('This link does not work any more','Please ask the person who sent it for a new one.');say('The presentation did not open','Please check the internet and try again.','Try again')})}
+function play(d){document.title=d.title||'Presentation';var f=document.createElement('iframe'),L=[],P={};f.title='Presentation';f.allow='fullscreen';f.src='play.html?v=a13ec3f6';
+(function look(x){if(x&&typeof x=='object'){if(typeof x.img=='string'&&/^p-/.test(x.img)&&L.indexOf(x.img)<0)L.push(x.img);for(var k in x)look(x[k])}})(d.sections);
+f.onload=function(){var q=f.contentWindow,go=function(){q.__e.photos(P);q.__e.setDeck(d,[0,0,1]);f.classList.add('on');M.hidden=true;q.focus();
+var full=function(){q.removeEventListener('click',full,true);q.removeEventListener('keydown',full,true);var h=document.documentElement;if(!document.fullscreenElement&&h.requestFullscreen)h.requestFullscreen().catch(function(){})};q.addEventListener('click',full,true);q.addEventListener('keydown',full,true);
+var n=0;(function next(){if(n>=L.length)return;var pid=L[n++];ask({pid:pid}).then(function(j){if(j.ok){P[pid]=j.data;q.__e.photos(P);q.__e.setDeck(d,q.__e.at())}next()})})()};q.__ready?go():q.onReady=go};document.body.insertBefore(f,M)}
+if(!/^[A-Za-z0-9]{22}$/.test(id))say('This link is not complete','Please open the full link that you received.');else open_()})();
+</script></body></html>
