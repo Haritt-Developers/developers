@@ -26,7 +26,7 @@ i.oninput=function(){if(i.value.replace(/\D/g,'').length==6)go()};f.onsubmit=fun
 function open_(bad){ask({}).then(function(j){if(j.ok){if(code)try{sessionStorage.setItem(K,code)}catch(e){}return play(j.deck)}
 if(j.error=='code')return door();if(bad&&j.error!='none')return bad(j.error);if(j.error=='wrong'){code='';return door()}if(j.error=='tries')return door('Too many wrong codes. Please try again in one hour.');
 if(j.error=='none')return say('This link does not work any more','Please ask the person who sent it for a new one.');say('The presentation did not open','Please check the internet and try again.','Try again')})}
-function play(d){document.title=d.title||'Presentation';var f=document.createElement('iframe'),L=[],P={};f.title='Presentation';f.allow='fullscreen';f.src='play.html?v=a13ec3f6';
+function play(d){document.title=d.title||'Presentation';var f=document.createElement('iframe'),L=[],P={};f.title='Presentation';f.allow='fullscreen';f.src='play.html?v=f3aadd7a';
 (function look(x){if(x&&typeof x=='object'){if(typeof x.img=='string'&&/^p-/.test(x.img)&&L.indexOf(x.img)<0)L.push(x.img);for(var k in x)look(x[k])}})(d.sections);
 f.onload=function(){var q=f.contentWindow,go=function(){q.__e.photos(P);q.__e.setDeck(d,[0,0,1]);f.classList.add('on');M.hidden=true;q.focus();
 var full=function(){q.removeEventListener('click',full,true);q.removeEventListener('keydown',full,true);var h=document.documentElement;if(!document.fullscreenElement&&h.requestFullscreen)h.requestFullscreen().catch(function(){})};q.addEventListener('click',full,true);q.addEventListener('keydown',full,true);
