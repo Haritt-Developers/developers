@@ -11,17 +11,18 @@ const aidOf=(S,v)=>S&&S.id?"HD-"+S.id.slice(0,8).toUpperCase():(v.project_no||"D
 function model(D,v,S){
   const P=(S&&S.parties)||{},other=D.roles.find(r=>r.id!=="haritt")||{id:"client",label:"Client"};
   const g=k=>String(v[other.id+"_"+k]||"").trim(),name=g("name")||"Client name",co=g("company"),handler=(D.meta&&D.meta.handler&&D.meta.handler.name)||"";
+  const client=other.id==="client",kind=client?"Service Agreement":"Agreement";
   const who=name+(co?", "+co:""),signer=String(v.haritt_name||"").trim();
-  const intro="This agreement is between **Haritt Developers**, a venture of Haritt Group, and **"+who+"** (the Client), for the work below."+(v.parent?" It adds to **"+v.parent+"**.":"");
+  const intro="This agreement is between **Haritt Developers**, a venture of Haritt Group, and **"+who+"**"+(client?" (the Client), for the work below.":".")+(v.parent?" It adds to **"+v.parent+"**.":"");
   const meta=[["Date",v.date],["Project",v.project_name||(D.meta&&D.meta.projectName)],["Project manager",handler],["Number",aidOf(S,v)]].filter(x=>x[1]);
   const parties=[{k:"Service provider · “Haritt”",name:"Haritt Developers",lines:["A venture of Haritt Group, a business that is not yet registered.",ADDR,"developers@haritt.com",signer?"Acting through "+signer:""].filter(Boolean)},
-    {k:"Client · “Client”",name,lines:[co,g("addr"),g("email"),g("phone")].filter(Boolean)}];
+    {k:client?"Client · “Client”":other.label,name,lines:[co,g("addr"),g("email"),g("phone")].filter(Boolean)}];
   const pct=s=>{const m=String(s||"").match(/\d+%/);return m?m[0]:""},t=[];
   if(v.fee){t.push([v.parent?"Extra fee":"Total fee","₹"+v.fee]);if(pct(v.advance)){t.push(["Advance",pct(v.advance)]);const rest=pct(v.payment_terms);if(rest)t.push(["Before live",rest])}}
   else if(v.monthly){t.push(["Monthly fee","₹"+v.monthly],["Paid","In advance"]);if(v.notice)t.push(["Notice to end",v.notice+" days"])}
   const live=String(v.timeline||"").match(/^live by (.+)$/i);if(live)t.push(["Tentative go live",live[1]]);
   const start=D.items.findIndex(it=>it.k==="h"&&NUM.test(it.t));
-  return{preparedFor:who,title:D.title,intro,meta,parties,tiles:t,items:D.items.slice(start<0?0:start),aid:aidOf(S,v)}
+  return{preparedFor:who,title:D.title,intro,meta,parties,tiles:t,items:D.items.slice(start<0?0:start),aid:aidOf(S,v),kind}
 }
 
 /* ---------- screen ---------- */
@@ -48,7 +49,7 @@ function fonts(base){if(faces===base)return;faces=base;const s=document.createEl
     .map(f=>`@font-face{font-family:${f[0]};font-weight:${f[2]};font-display:swap;src:url(${base}${f[1]}.ttf)}`).join("");document.head.appendChild(s)}
 function html(D,v,S,o){
   fonts(o.base);const m=model(D,v,S),h=o.html,b=s=>esc(s).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");
-  let x=`<div class="paper v2${o.full?" full":""}"><style>${CSS}</style><div class="hd"><img class="deco" src="${o.base}flame.png" alt=""><img src="${o.base}flame.png" alt=""><div class="nm"><strong>HARITT DEVELOPERS</strong><span>${TAG}</span><em>developers.haritt.com</em></div><div class="rt"><strong>Service Agreement</strong><em>${esc(m.aid)}</em></div></div><div class="bd">`;
+  let x=`<div class="paper v2${o.full?" full":""}"><style>${CSS}</style><div class="hd"><img class="deco" src="${o.base}flame.png" alt=""><img src="${o.base}flame.png" alt=""><div class="nm"><strong>HARITT DEVELOPERS</strong><span>${TAG}</span><em>developers.haritt.com</em></div><div class="rt"><strong>${m.kind}</strong><em>${esc(m.aid)}</em></div></div><div class="bd">`;
   x+=`<div class="k"><em>Prepared for</em> ${esc(m.preparedFor)}</div><h1>${esc(m.title)}</h1><p class="intro">${b(m.intro)}</p><div class="meta">${m.meta.map(a=>`<div><span class="k">${a[0]}</span><b>${esc(a[1])}</b></div>`).join("")}</div>`;
   x+=`<div class="parties">${m.parties.map(p=>`<div><span class="k">${p.k}</span><h3>${esc(p.name)}</h3><p>${p.lines.map(esc).join("<br>")}</p></div>`).join("")}</div>`;
   if(m.tiles.length)x+=`<div class="tiles">${m.tiles.map(a=>`<div><span class="k">${a[0]}</span><strong>${esc(a[1])}</strong></div>`).join("")}</div>`;
@@ -88,7 +89,7 @@ async function pdf(doc,o){
   if(flame){if(doc.GState){doc.saveGraphicsState();doc.setGState(new doc.GState({opacity:.12}));doc.addImage(flame.url,"PNG",W-40,-6,48*flame.r,48);doc.restoreGraphicsState()}doc.addImage(flame.url,"PNG",L,10,16*flame.r,16)}
   font("mont",13,[255,255,255]);doc.setCharSpace(1.1);txt("HARITT DEVELOPERS",L+16,16);doc.setCharSpace(0);
   font("brico",8.6,[255,255,255]);txt(TAG,L+16,21.5);font("mono",6.8,[255,232,224]);txt("developers.haritt.com",L+16,26.2);
-  font("brico",15,[255,255,255]);txt("Service Agreement",W-L,17.5,{align:"right"});font("mono",7,[255,232,224]);txt(m.aid,W-L,23.5,{align:"right"});
+  font("brico",15,[255,255,255]);txt(m.kind,W-L,17.5,{align:"right"});font("mono",7,[255,232,224]);txt(m.aid,W-L,23.5,{align:"right"});
   y=46;
   cap("Prepared for",L,y,ORG);const pw=doc.getTextWidth("PREPARED FOR")+12*.28;cap(m.preparedFor,L+pw+2,y);y+=11;
   font("brico",27,INK);for(const ln of doc.splitTextToSize(m.title,CW)){txt(ln,L,y);y+=10.5}y-=2;
