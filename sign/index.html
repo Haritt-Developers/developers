@@ -97,6 +97,7 @@ textarea.mono{font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monosp
 </div>
 <div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="/sign/v2.js?v=1"></script>
 <script>
 const API="https://script.google.com/macros/s/AKfycbxlnGmdBPvi9BsWG7nxAIY9qWOF2yNGivhxrtj1OSRZ7CZFHkhLCwRcgsUftN_l-c4b/exec",GID="__GID__";
 const ROOT=document;
@@ -158,6 +159,7 @@ function labelOf(k,lang){
 function fill(t,v,mode,lang){return t.replace(/\{\{(\w+)\}\}/g,(m,k)=>{const x=String(v[k]||"").trim();return mode==="pdf"?(x||"________"):"\u0001"+(x?"v:"+x:"e:["+labelOf(k,lang||LANG)+"]")+"\u0002"})}
 function html(t,v){let x=esc(fill(t,v,"html"));x=x.replace(/\u0001v:([^\u0002]*)\u0002/g,'<span class="v">$1</span>').replace(/\u0001e:([^\u0002]*)\u0002/g,'<span class="ph e">$1</span>');return x.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function paper(v,full){
+  if(window.HDV2&&HDV2.is(DOC))return HDV2.html(DOC,v,S,{html,full,base:"/sign/f/"});
   const useHi=LANG==="hi"&&DOC.hi,C=useHi?DOC.hi:DOC.items.map(x=>x.t),Cs=DOC.items;
   const ti=useHi?(DOC.titleHi||DOC.title):DOC.title.toUpperCase(),su=useHi?(DOC.subtitleHi||DOC.subtitle):DOC.subtitle;
   let h='<div class="paper'+(full?" full":"")+'"><div class="t">'+esc(ti)+'</div>'+(su?'<div class="s">'+esc(su)+'</div>':'');
@@ -584,7 +586,7 @@ async function makePDF(){
   let y=T+3;const RED=[139,13,13],ORG=[232,70,31],INK=[27,27,31],MUT=[110,110,120];
   let logo=null;try{logo=await loadImg("/assets/logo-256.png")}catch(e){}
   const brand=()=>{if(logo)doc.addImage(logo,"PNG",L,9,10,10);doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(...INK);doc.setCharSpace(.55);doc.text("HARITT DEVELOPERS",L+13,13.3);doc.setCharSpace(0);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("A Haritt Group company",L+13,17.2);doc.setDrawColor(...ORG);doc.setLineWidth(.5);doc.line(L,21,W-R,21)};
-  brand();
+  const v2=!!(window.HDV2&&HDV2.is(DOC));let aid="";if(!v2)brand();
   const np=()=>{doc.addPage();doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("Haritt Developers · "+TE,L,12);doc.setDrawColor(215,215,220);doc.setLineWidth(.2);doc.line(L,15,W-R,15);y=24};
   function rich(text,x,maxW,size,lh,color){
     text=clean(text);const words=[];text.split("**").forEach((s,i)=>s.split(/(\s+)/).forEach(w=>{if(w!=="")words.push({w,b:i%2===1})}));
@@ -595,6 +597,9 @@ async function makePDF(){
       if(cx+tw>x+maxW+.01&&cx>x){y+=lh;cx=x;if(y>H-B)np()}
       doc.text(t.w,cx,y);cx+=tw}
     y+=lh}
+  const order=roleIds();const oursK=k=>/founder|team member|^haritt developers/i.test(rl(k))||/@haritt\.com$/i.test(S.parties[k].email||"");const sigImgs={};for(const k of order){sigImgs[k]=await loadImg(S.parties[k].sig)}
+  if(v2)aid=await HDV2.pdf(doc,{DOC,v,S,fill,ids:order,rl,ph,fmtTime,sigImgs,base:"/sign/f/"});
+  else{
   doc.setFont("helvetica","bold");doc.setFontSize(14.5);doc.setTextColor(...INK);doc.text(TE.toUpperCase(),W/2,y+2,{align:"center"});y+=8;
   doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(...MUT);const sl=doc.splitTextToSize(DOC.subtitle||"",CW);if(DOC.subtitle){doc.text(sl,W/2,y,{align:"center"});y+=sl.length*4+3}else y+=1;
   doc.setDrawColor(210,210,215);doc.setLineWidth(.2);doc.line(L,y,W-R,y);y+=7;
@@ -604,7 +609,6 @@ async function makePDF(){
     else if(it.k==="p"){rich(t,L,CW,9.5,4.7);y+=1.4}
     else{if(y>H-B-10)np();doc.setFont("helvetica","normal");doc.setFontSize(9.5);doc.setTextColor(...MUT);doc.text(it.n,L,y);rich(t,L+11,CW-11,9.5,4.7);y+=1.4}}
   np();doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...INK);doc.text("SIGNATURES",L,y+2);y+=10;
-  const order=roleIds();const oursK=k=>/founder|team member|^haritt developers/i.test(rl(k))||/@haritt\.com$/i.test(S.parties[k].email||"");const sigImgs={};for(const k of order){sigImgs[k]=await loadImg(S.parties[k].sig)}
   for(const k of order){const p=S.parties[k];if(y+50>H-B)np();
     doc.setDrawColor(215,215,220);doc.setLineWidth(.25);doc.roundedRect(L,y,CW,44,2,2);
     doc.setFont("helvetica","bold");doc.setFontSize(10);doc.setTextColor(...INK);doc.text(clean(p.name),L+5,y+8);
@@ -614,6 +618,7 @@ async function makePDF(){
     doc.setDrawColor(150,150,160);doc.line(L+CW-65,y+26,L+CW-5,y+26);doc.setFontSize(7.5);doc.text("Signature",L+CW-65,y+30);
     doc.setFontSize(8);doc.text("Date: "+fmtDate(p.signedAt),L+5,y+38);
     y+=50}
+  }
   np();doc.setFont("helvetica","bold");doc.setFontSize(13);doc.setTextColor(...INK);doc.text("CERTIFICATE OF COMPLETION",L,y+2);y+=9;
   const hash=await sha256(TE+"\n"+plain(v));const done=Object.values(S.parties).map(p=>p.signedAt).sort().pop();
   const kv=(k,val,mono)=>{doc.setFont("helvetica","bold");doc.setFontSize(8.5);doc.setTextColor(...MUT);doc.text(k,L,y);doc.setFont(mono?"courier":"helvetica","normal");doc.setFontSize(mono?7.6:9.5);doc.setTextColor(...INK);const ls=doc.splitTextToSize(val,CW-42);doc.text(ls,L+42,y);y+=Math.max(6,ls.length*4.4+1.6)};
@@ -633,7 +638,7 @@ async function makePDF(){
   y+=1;const note=doc.splitTextToSize("Each signer opened a personal link sent to their own email address, confirmed their identity with Google sign-in or a one-time code sent to that address, read the agreement, confirmed they understood it and drew their signature. The fingerprint above is calculated from the full English agreement text as signed. If a single word changes, the fingerprint changes."+(DOC.hi?" A Hindi translation follows for understanding; the English text is the agreement.":""),CW);
   doc.setFontSize(8.3);doc.setTextColor(...MUT);doc.text(note,L,y);
   if(DOC.hi)try{const pgs=await hindiPages(v);for(const c of pgs){np();doc.addImage(c.toDataURL("image/jpeg",.9),"JPEG",L,20,CW,CW*c.height/c.width)}}catch(e){}
-  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("Agreement ID HD-"+S.id.slice(0,8).toUpperCase()+" · Signed electronically · Verify at developers.haritt.com/verify",L,H-10);doc.text("Page "+i+" of "+n,W-R,H-10,{align:"right"})}
+  const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);if(v2){HDV2.footer(doc,i,n,aid);continue}doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text("Agreement ID HD-"+S.id.slice(0,8).toUpperCase()+" · Signed electronically · Verify at developers.haritt.com/verify",L,H-10);doc.text("Page "+i+" of "+n,W-R,H-10,{align:"right"})}
   const blob=doc.output("blob"),buf=doc.output("arraybuffer");let bin="";const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=8192)bin+=String.fromCharCode.apply(null,u.subarray(i,i+8192));
   return{blob,base64:btoa(bin),fp:hash}}
 function download(blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(DOC.title||"Agreement").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-Signed.pdf";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
