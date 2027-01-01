@@ -13,7 +13,7 @@ function model(D,v,S){
   const g=k=>String(v[other.id+"_"+k]||"").trim(),name=g("name")||"Client name",co=g("company"),handler=(D.meta&&D.meta.handler&&D.meta.handler.name)||"";
   const client=other.id==="client",kind=client?"Service Agreement":"Agreement";
   const who=name+(co?", "+co:""),signer=String(v.haritt_name||"").trim();
-  const intro="This agreement is between **Haritt Developers**, a venture of Haritt Group, and **"+who+"**"+(client?" (the Client), for the work below.":".")+(v.parent?" It adds to **"+v.parent+"**.":"");
+  const intro=String(v.intro||"").trim()||"This agreement is between **Haritt Developers**, a venture of Haritt Group, and **"+who+"**"+(client?" (the Client), for the work below.":".")+(v.parent?" It adds to **"+v.parent+"**.":"");
   const meta=[["Date",v.date],["Project",v.project_name||(D.meta&&D.meta.projectName)],["Project manager",handler],["Number",aidOf(S,v)]].filter(x=>x[1]);
   const parties=[{k:"Service provider · “Haritt”",name:"Haritt Developers",lines:["A venture of Haritt Group, a business that is not yet registered.",ADDR,"developers@haritt.com",signer?"Acting through "+signer:""].filter(Boolean)},
     {k:client?"Client · “Client”":other.label,name,lines:[co,g("addr"),g("email"),g("phone")].filter(Boolean)}];
